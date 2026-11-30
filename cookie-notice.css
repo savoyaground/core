@@ -1,0 +1,45 @@
+/* ========================================
+   COOKIE NOTICE: show / hide states
+   The notice itself is the Webflow "Cookie Notice" component (inside the
+   Footer component), styled by its Webflow classes (cookie-notice, ...).
+   This file only keeps it hidden until cookie-notice.js decides to show
+   it, so a visitor who already closed it never sees a flash.
+   Kept here (not in Webflow) so Style "Clean up" can't delete is-visible.
+   ======================================== */
+
+[data-cookie-notice] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(16px);
+  transition:
+    opacity 300ms ease,
+    visibility 300ms ease,
+    transform 300ms ease;
+}
+
+[data-cookie-notice].is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+/* Full-width Close button on mobile */
+@media screen and (max-width: 767px) {
+  [data-cookie-notice] [data-cookie-close].btn-v2 {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-cookie-notice] {
+    transform: none;
+    transition: opacity 150ms linear, visibility 150ms linear;
+  }
+}
+
+@media print {
+  [data-cookie-notice] { display: none !important; }
+}
