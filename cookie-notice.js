@@ -45,14 +45,16 @@
       el.classList.remove("is-visible");
       var done = function () { if (el.parentNode) el.parentNode.removeChild(el); };
       el.addEventListener("transitionend", done, { once: true });
-      setTimeout(done, 400);
+      setTimeout(done, 600);
     }
 
-    var btns = el.querySelectorAll("[data-cookie-close]");
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].setAttribute("role", "button");
-      btns[i].addEventListener("click", close);
-    }
+    /* [data-cookie-close] sits on the X link and on the actions wrapper
+       around the V2 button component, so match the link or button clicked */
+    el.addEventListener("click", function (e) {
+      var t = e.target.closest("a, button");
+      if (!t || !el.contains(t)) return;
+      if (t.matches("[data-cookie-close]") || t.closest("[data-cookie-close]")) close(e);
+    });
 
     el.addEventListener("keydown", function (e) {
       if (e.key === "Escape") close(e);
