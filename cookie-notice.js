@@ -39,6 +39,11 @@
       return;
     }
 
+    /* The component lives in the Footer, which is position: relative with
+       z-index: 2. That traps the notice's z-index (999) under the sticky
+       sub-nav, so move it to the end of <body> to escape that stacking context. */
+    if (el.parentNode !== document.body) document.body.appendChild(el);
+
     function close(e) {
       if (e) e.preventDefault();
       remember();
