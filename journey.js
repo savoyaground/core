@@ -14,10 +14,9 @@
 
    Auto mode   Starts when the section scrolls into view. Each phase runs for
                DURATION, its progress bar fills, then the next phase opens (loops).
-   Pauses      while the pointer moves over the tabs or phone, while keyboard focus
-               is inside, while it is off screen or the tab is hidden, or via the
-               pause button.
-   Manual mode Any click on a phase stops auto-advance; the play button resumes it.
+   Clicking a phase jumps to it and auto-advance carries on from there.
+   Stops       only via the pause button (play resumes). It also idles silently
+               while off screen or the browser tab is hidden, resuming on return.
    Reduced motion: no auto-advance, screens show their final state.
    ========================================================================== */
 (function () {
@@ -115,8 +114,8 @@
     var panel = root.querySelector('.jny-panel');
     var phone = root.querySelector('.jny-phone');
     var chip = root.querySelector('.jny-chip');
-    var current = -1, elapsed = 0, last = 0, raf = 0, timers = [], chipTimer = 0, hoverOff = false;
-    var reasons = {};                      // why we're paused (hover, focus, offscreen, hidden, user)
+    var current = -1, elapsed = 0, last = 0, raf = 0, timers = [], chipTimer = 0;
+    var reasons = {};                      // why we're paused (offscreen, hidden, user)
     var started = false;
 
     root.dataset.mode = REDUCE ? 'manual' : 'auto';
@@ -275,20 +274,17 @@
     /* ---------- interactions ---------- */
     tabs.forEach(function (t, i) {
       t.querySelector('.jny-tab-head').addEventListener('click', function () {
-        root.dataset.mode = 'manual';                    // any click: stop auto-advance
-        reasons.user = false;
-        if (i === current) { play(i); } else open(i, true);
-        syncState();
+        // jump to this phase; auto-advance keeps going (only the pause button stops it)
+        if (i === current) { play(i); elapsed = 0; setFill(0); } else open(i, true);
+        syncState(); run();
       });
       t.querySelector('.jny-toggle').addEventListener('click', function () {
         if (root.dataset.mode === 'manual') {            // resume autoplay from this phase
           if (REDUCE) return;
           root.dataset.mode = 'auto'; reasons.user = false; elapsed = 0;
-          reasons.hover = false; hoverOff = true;        // the pointer is on the button; don't pause until it leaves and comes back
           this.setAttribute('aria-label', 'Pause autoplay');
         } else {
           reasons.user = !reasons.user;
-          if (!reasons.user) { reasons.hover = false; hoverOff = true; }
           this.setAttribute('aria-label', reasons.user ? 'Play autoplay' : 'Pause autoplay');
         }
         syncState(); run();
@@ -307,23 +303,6 @@
       }
     });
 
-    var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    // hover pause: only real pointer movement over the tabs or the phone,
-    // not the boundary events browsers fire when the page scrolls under a still cursor
-    if (fine) {
-      var body = root.querySelector('.jny-row.is-body'), lastScroll = 0;
-      window.addEventListener('scroll', function () { lastScroll = performance.now(); }, { passive: true });
-      body.addEventListener('pointermove', function () {
-        if (!reasons.hover && !hoverOff && performance.now() - lastScroll > 250) pause('hover', true);
-      });
-      body.addEventListener('pointerleave', function () { hoverOff = false; if (reasons.hover) pause('hover', false); });
-    }
-    // keyboard focus pauses (mouse clicks also move focus, so only :focus-visible counts)
-    root.addEventListener('focusin', function (e) {
-      var kb = true; try { kb = e.target.matches(':focus-visible'); } catch (x) {}
-      pause('focus', kb);
-    });
-    root.addEventListener('focusout', function (e) { if (!root.contains(e.relatedTarget)) pause('focus', false); });
     document.addEventListener('visibilitychange', function () { pause('hidden', document.hidden); });
 
     reasons.offscreen = true;
