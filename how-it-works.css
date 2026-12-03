@@ -1,0 +1,221 @@
+/* ==========================================================================
+   Savoya Home · How it works cards  (savoyaground/core → how-it-works.css)
+   Artwork for the three .hiw-fit boxes. how-it-works.js builds the markup.
+   Each card is drawn on a fixed 416 × 440 stage (the Figma frame size) and
+   scaled to the column width with --hiw-s (set by how-it-works.js).
+   Source: Figma "Web Template Library" → How It Works → Version 3 (6709:6708)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Stage
+   -------------------------------------------------------------------------- */
+.hiw-fit { overflow: hidden; border-radius: 12px; }
+.hiw-fit > .w-embed { position: absolute; inset: 0; }
+
+.hiw-art {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 416px;
+  height: 440px;
+  transform: scale(var(--hiw-s, 1));
+  transform-origin: 0 0;
+  overflow: hidden;
+  border-radius: calc(12px / var(--hiw-s, 1));
+  background: #fbf5eb;                       /* Ivory */
+  font-family: Generalsans, sans-serif;
+  color: #1d1d1d;
+  line-height: normal;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+.hiw-art *, .hiw-art *::before, .hiw-art *::after { box-sizing: border-box; }
+.hiw-art img, .hiw-art svg { display: block; max-width: none; }
+
+.hiw-art--book,
+.hiw-art--meet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+/* --------------------------------------------------------------------------
+   Card 1 · Book your trip (booking widget)
+   -------------------------------------------------------------------------- */
+.hiw-widget {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(20, 19, 19, 0.1);
+}
+.hiw-route { display: flex; flex-direction: column; gap: 8px; }
+.hiw-stop { display: flex; align-items: center; gap: 10px; height: 18px; }
+.hiw-mk { width: 10px; height: 10px; flex: none; }
+.hiw-stop-t { font-size: 15px; font-weight: 500; white-space: nowrap; }
+.hiw-meta { font-size: 13px; color: #666; }
+.hiw-divider { height: 1px; background: #c9c6c2; transform-origin: 0 50%; }
+
+.hiw-options { position: relative; display: flex; flex-direction: column; gap: 6px; }
+.hiw-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px 6px 8px;
+  border: 1px solid #c9c6c2;                  /* Light Grey */
+  border-radius: 8px;
+  cursor: pointer;
+}
+.hiw-ring {                                  /* selected-vehicle outline; JS moves it */
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  border: 1.5px solid #1d1d1d;
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 1;
+}
+.hiw-thumb {
+  position: relative;
+  width: 64px;
+  height: 40px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fbf5eb;
+}
+.hiw-thumb img { position: absolute; left: 3px; top: 6px; width: 58px; height: 28.68px; object-fit: cover; }
+.hiw-info { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
+.hiw-v-name { font-size: 14px; font-weight: 500; }
+.hiw-v-sub { font-size: 12px; color: #666; }
+.hiw-cap { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.hiw-cap svg { width: 14px; height: 14px; }
+
+.hiw-cta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 41px;
+  background: #141313;
+  border-radius: 6px;
+  color: #f8fafd;
+  font-size: 14px;
+  font-weight: 600;
+}
+.hiw-lbl { white-space: nowrap; }
+#hiw-lbl-load, #hiw-lbl-done { position: absolute; opacity: 0; }
+.hiw-dots i { font-style: normal; }
+
+/* --------------------------------------------------------------------------
+   Card 2 · Meet your chauffeur (chauffeur card + name sign)
+   -------------------------------------------------------------------------- */
+.hiw-stack { width: 100%; display: flex; flex-direction: column; align-items: center; }
+.hiw-ch-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: -18px;
+  padding: 20px 20px 36px;
+  background: #141313;
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(20, 19, 19, 0.18);
+  color: #f8fafd;
+}
+.hiw-ch-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 1.32px; color: #dd9058; text-transform: uppercase; }
+.hiw-ch-who { display: flex; align-items: center; gap: 12px; }
+.hiw-ch-avatar { width: 48px; height: 48px; border-radius: 50%; flex: none; }
+.hiw-ch-info { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
+.hiw-ch-name { font-size: 16px; font-weight: 500; }
+.hiw-ch-car { font-size: 13px; opacity: 0.7; }
+.hiw-ch-div { height: 1px; background: rgba(255, 255, 255, 0.12); transform-origin: 0 50%; }
+.hiw-ch-row { display: flex; justify-content: space-between; font-size: 13px; white-space: nowrap; }
+.hiw-ch-row span { opacity: 0.6; }
+.hiw-ch-row b { font-weight: 500; }
+
+.hiw-sign {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 28px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(20, 19, 19, 0.14);
+  transform: rotate(2deg);
+}
+.hiw-sign-logo { display: flex; align-items: center; gap: 2px; height: 18px; }
+.hiw-sign-logo .hiw-logo-icon { width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; }
+.hiw-sign-name { font-size: 34px; font-weight: 600; color: #1d1d1d; white-space: nowrap; }
+.hiw-sign-sub { font-size: 12px; color: #666; white-space: nowrap; }
+
+/* --------------------------------------------------------------------------
+   Card 3 · Travel fully supported (live trip map)
+   Positions are the Figma coordinates on the 416 × 440 stage.
+   -------------------------------------------------------------------------- */
+.hiw-s3-map { position: absolute; inset: 0; width: 416px; height: 440px; }
+.hiw-s3-glow { position: absolute; width: 176px; height: 176px; mix-blend-mode: multiply; }
+#hiw-s3-glow-pin { left: 61.2px; top: 52.47px; }
+#hiw-s3-glow-car { left: 133.07px; top: 228.47px; }
+.hiw-s3-route { position: absolute; left: 126.47px; top: 155.13px; width: 89.47px; height: 144.47px; overflow: visible; }
+#hiw-s3-pin { position: absolute; left: 131.6px; top: 122.87px; width: 35.2px; height: 35.2px; }
+#hiw-s3-dest {
+  position: absolute;
+  left: 108.13px;
+  top: 14.33px;
+  width: 214.13px;
+  filter: drop-shadow(0 14.67px 36.67px rgba(150, 100, 64, 0.2));
+}
+.hiw-s3-dest-card {
+  display: flex;
+  align-items: center;
+  gap: 11.73px;
+  padding: 17.6px;
+  background: #fff;
+  border-radius: 29.33px;
+}
+.hiw-s3-dest-card svg { width: 46.93px; height: 46.93px; flex: none; }
+.hiw-s3-dest-txt { display: flex; flex-direction: column; font-size: 17.6px; line-height: 26.4px; white-space: nowrap; }
+.hiw-s3-dest-txt span { font-weight: 500; color: #17191c; opacity: 0.5; }
+.hiw-s3-dest-txt b { font-weight: 700; color: #a87952; }
+.hiw-s3-pointer { padding: 0 29.33px; }
+.hiw-s3-pointer svg { width: 26.4px; height: 17.6px; transform: rotate(180deg); }
+#hiw-s3-car { position: absolute; left: 188.8px; top: 273.93px; width: 50px; height: 46.93px; }
+#hiw-s3-car svg { position: absolute; left: 28.57%; top: 0.52%; width: 42.28%; height: 96.17%; }
+#hiw-s3-eta {
+  position: absolute;
+  left: 232.8px;
+  top: 263.67px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 2.93px;
+  background: rgba(0, 0, 0, 0.96);
+  border-radius: 5.87px;
+  box-shadow: 0 2.93px 1.47px rgba(0, 0, 0, 0.32);
+  color: #fff;
+  transform: rotate(-0.75deg);
+}
+#hiw-s3-eta b { font-size: 20.53px; line-height: 29.33px; font-weight: 600; }
+#hiw-s3-eta span { font-size: 17.6px; line-height: 26.4px; }
+.hiw-s3-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 150px;
+  background: linear-gradient(to bottom, rgba(251, 245, 235, 0), #fbf5eb 55%, #fbf5eb);
+}
+.hiw-s3-status { position: absolute; left: 28px; bottom: 28px; display: flex; flex-direction: column; gap: 6px; white-space: nowrap; }
+#hiw-s3-status-1 { font-size: 28px; font-weight: 500; color: #1d1d1d; }
+#hiw-s3-status-2 { font-size: 15px; color: #666; }
