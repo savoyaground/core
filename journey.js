@@ -33,6 +33,43 @@
     '<svg class="i-play" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 1.2v7.6L8.8 5z" fill="currentColor"/></svg></button></div>';
   var CHIP_ICON = ['vehicle', 'schedule', 'road', 'card'];
 
+  /* ---------- Lordicon (animated icons, "in" on view + when a phase opens) ----------
+     The page loads the Lordicon v3 element (<lord-icon>). The static Figma icon
+     stays until the animated one is ready, so a missing file or player never
+     leaves a blank. JSON files sit next to this script in core/icons/lordicons/. */
+  var LORD = { planning: 'notebook-pen', schedule: 'calendar-add', road: 'road-navigation', card: 'hand-credit-card' };
+  var LORD_COLORS = 'primary:#c56129,secondary:#dd9058';
+  var SCRIPT_BASE = (function () {
+    var s = document.currentScript && document.currentScript.src;
+    return s ? s.replace(/[^\/]*$/, '') : 'https://cdn.jsdelivr.net/gh/savoyaground/core@main/';
+  })();
+  function lordify(holder, name, size) {
+    var file = LORD[name];
+    if (!holder || !file || !window.customElements) return;
+    window.customElements.whenDefined('lord-icon').then(function () {
+      var el = document.createElement('lord-icon');
+      el.setAttribute('src', SCRIPT_BASE + 'icons/lordicons/' + file + '.json');
+      el.setAttribute('colors', LORD_COLORS);
+      el.style.cssText = 'position:absolute;left:0;top:0;width:' + size + 'px;height:' + size + 'px;display:block;opacity:0';
+      holder.appendChild(el);
+      var ready = el.readyPromise || Promise.resolve();
+      ready.then(function () {
+        var still = holder.querySelector('.ic48');
+        if (still) still.remove();
+        el.style.opacity = '';
+        holder.jnyLord = el;
+        if (holder.jnyPending) { holder.jnyPending = false; playIcon(holder); }
+      });
+    });
+  }
+  function playIcon(holder) {
+    if (!holder || REDUCE_ICONS) return;
+    var el = holder.jnyLord;
+    if (!el) { holder.jnyPending = true; return; }
+    try { (el.player || el).stop(); (el.player || el).play(); } catch (e) {}
+  }
+  var REDUCE_ICONS = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   function build(root, uid) {
     var tabs = [].slice.call(root.querySelectorAll('.jny-tab'));
     tabs.forEach(function (t, i) {
@@ -40,6 +77,7 @@
       var ico = t.querySelector('.jny-ico');
       if (ico && !ico.children.length && ICONS[ico.getAttribute('data-icon')]) ico.innerHTML = ICONS[ico.getAttribute('data-icon')];
       if (ico) ico.setAttribute('aria-hidden', 'true');
+      if (ico) lordify(ico, ico.getAttribute('data-icon'), 40);
       if (!head.querySelector('.jny-chev')) head.insertAdjacentHTML('beforeend', CHEV);
       if (!inner.querySelector('.jny-progress-row')) inner.insertAdjacentHTML('beforeend', TOGGLE);
       head.id = head.id || uid + '-t' + i;
@@ -61,6 +99,7 @@
       tabs.forEach(function (t, i) {
         ci.insertAdjacentHTML('beforeend', '<span class="cix" data-i="' + i + '" style="position:absolute;inset:0' + (i ? ';display:none' : '') + '">' + (ICONS[t.dataset.chipIcon] || '') + '</span>');
       });
+      ci.querySelectorAll('.cix').forEach(function (c, i) { lordify(c, tabs[i].dataset.chipIcon, 28); });
     }
     root.classList.add('jny', 'is-ready');
   }
@@ -115,6 +154,7 @@
       });
       if (animate && prev >= 0) { phone.classList.remove('is-bump'); void phone.offsetWidth; phone.classList.add('is-bump'); }
       setChip(i, animate && prev >= 0);
+      if (started && prev >= 0) playIcon(tabs[i].querySelector('.jny-ico'));
       if (!noPlay) play(i);
       elapsed = 0;
       setFill(0);
@@ -126,6 +166,7 @@
         chip.querySelector('.cl').textContent = t.dataset.chipLabel;
         chip.querySelector('.cv').textContent = t.dataset.chipText;
         chip.querySelectorAll('.cix').forEach(function (c) { c.style.display = +c.dataset.i === i ? '' : 'none'; });
+        if (started) playIcon(chip.querySelector('.cix[data-i="' + i + '"]'));
       }
       if (!animate || REDUCE) { apply(); return; }
       chip.classList.add('is-swap');
@@ -291,7 +332,11 @@
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var vis = e.isIntersecting && e.intersectionRatio >= 0.35;
-        if (vis && !started) { started = true; play(0); }
+        if (vis && !started) {
+          started = true; play(0);
+          tabs.forEach(function (t, k) { setTimeout(function () { playIcon(t.querySelector('.jny-ico')); }, k * 175); });
+          setTimeout(function () { playIcon(chip.querySelector('.cix[data-i="' + current + '"]')); }, tabs.length * 175);
+        }
         pause('offscreen', !vis);
       });
     }, { threshold: [0, 0.35] });
