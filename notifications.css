@@ -1,0 +1,152 @@
+/* ==========================================================================
+   Savoya · Trip notifications (Technology page). Pairs with notifications.js.
+   Static layout lives in Webflow classes (ntf-section, ntf-container, ntf-row,
+   ntf-col, ntf-features, ntf-feature, ntf-feature-title, ntf-feature-text,
+   ntf-media, ntf-caption). This file holds the JS-built phones + states only.
+   Phone UI sizes are Figma × 1.4 (same scale as journey.css).
+   ========================================================================== */
+
+/* ---------- copy column: active feature ---------- */
+.ntf.is-ready .ntf-feature{position:relative;cursor:pointer;opacity:.6;transition:opacity .45s ease}
+.ntf.is-ready .ntf-feature.is-active,.ntf.is-ready .ntf-feature:hover{opacity:1}
+.ntf-feature:focus-visible{outline:2px solid #c56129;outline-offset:6px;border-radius:4px}
+.ntf-bar{position:absolute;left:-20px;top:4px;bottom:4px;width:2px;border-radius:2px;background:rgba(29,29,29,.08);overflow:hidden;opacity:0;transition:opacity .35s}
+.ntf-feature.is-active .ntf-bar{opacity:1}
+.ntf-bar-fill{display:block;width:100%;height:100%;background:linear-gradient(180deg,#c56129,#dd9058);transform-origin:50% 0;transform:scaleY(0)}
+@media (max-width:767px){.ntf-bar{left:-12px}}
+
+/* ---------- media card ---------- */
+.ntf-stage{position:absolute;left:0;top:0;width:616px;height:496px;transform:scale(var(--k,1));transform-origin:0 0;
+  font-family:"Inter Variable",Inter,system-ui,sans-serif;color:#1d1e20;-webkit-font-smoothing:antialiased}
+.ntf-stage *{box-sizing:border-box}
+.ntf-glow{position:absolute;left:0;top:0;width:616px;height:496px;pointer-events:none;
+  background:radial-gradient(280px 248px at 319.2px 248px,rgba(122,61,26,.72) 0%,rgba(74,40,20,.36) 50%,rgba(26,18,15,0) 100%);
+  transform:translateX(-96px);transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
+.ntf-stage[data-part="2"] .ntf-glow{transform:translateX(88px)}
+.ntf-stage .ntf-caption{position:absolute;right:30px;top:445px;width:212px;margin:0;text-align:right;
+  font-family:inherit;font-size:18px;line-height:24px;font-weight:600;color:#fff}
+
+/* phones: a 331 × 560 box (same as the journey phone), scaled into place */
+.ntf-ph{position:absolute;width:331.19px;height:560px;transform-origin:0 0}
+.ntf-ph.is-alerts{left:38px;top:88px;transform:scale(.8575)}
+.ntf-ph.is-settings{left:272px;top:38px;transform:scale(.7143)}
+.ntf-ph-in{position:absolute;inset:0;transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.ntf-stage[data-part="0"] .is-settings .ntf-ph-in,.ntf-stage[data-part="1"] .is-settings .ntf-ph-in{opacity:.45}
+.ntf-stage[data-part="2"] .is-alerts .ntf-ph-in{opacity:.5}
+.ntf-stage[data-part="2"] .is-settings .ntf-ph-in{transform:translateY(-6px)}
+.ntf-frame{position:absolute;left:68.45px;top:1.34px;width:259px;height:526.1px;max-width:none}
+.ntf-screen{position:absolute;left:82.05px;top:13.38px;width:231.97px;height:501.7px;border-radius:30px;overflow:hidden;background:#fff}
+.ntf-ui{position:absolute;left:0;top:0;width:217.77px;height:471px;transform:scale(1.06521);transform-origin:0 0}
+.ntf-stage img{max-width:none}
+
+/* status bar + home indicator */
+.ntf-sb{position:absolute;left:0;top:0;width:100%;height:28.43px;z-index:2}
+.ntf-sb .t{position:absolute;left:24px;top:9px;font-size:10px;line-height:12px;font-weight:600;letter-spacing:-.1px}
+.ntf-sb svg{position:absolute;right:22px;top:10px;width:44px;height:9px}
+.ntf-hi{position:absolute;left:50%;bottom:4.5px;width:81px;height:3px;margin-left:-40.5px;border-radius:60px;background:#fff;z-index:3}
+.ntf-hi.is-dark{background:#000}
+
+/* ---------- phone 1: lock screen ---------- */
+.ntf-lock{position:absolute;inset:0;background:#141313;color:#fff;overflow:hidden}
+.ntf-wall{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 100%}
+.ntf-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,6,.62) 0%,rgba(10,8,6,.18) 42%,rgba(10,8,6,.5) 100%)}
+.ntf-clock{position:absolute;left:0;right:0;top:32px;display:flex;flex-direction:column;align-items:center}
+.ntf-clock svg{opacity:.9}
+.ntf-clock .d{margin-top:5px;font-size:9.5px;line-height:12px;font-weight:600;opacity:.92}
+.ntf-clock .tm{margin-top:1px;font-size:54px;line-height:58px;font-weight:600;letter-spacing:-2px}
+.ntf-stack{position:absolute;left:8px;right:8px;top:128px;display:flex;flex-direction:column}
+.ntf-n{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s cubic-bezier(.2,.8,.2,1)}
+.ntf-n.is-on{grid-template-rows:1fr}
+.ntf-n-in{min-height:0;overflow:hidden}
+.ntf-n .ntf-card{margin-bottom:5px;opacity:0;transform:translateY(-10px) scale(.96);transition:opacity .45s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.ntf-n.is-on .ntf-card{opacity:1;transform:none}
+.ntf-card{display:flex;gap:7px;padding:7.5px 8px;border-radius:13px;background:rgba(250,247,243,.88);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#1d1e20;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.ntf-app{width:19px;height:19px;border-radius:4.5px;flex:none}
+.ntf-n-txt{flex:1;min-width:0}
+.ntf-n-h{display:flex;align-items:center;gap:3px;font-size:7.3px;line-height:9px;color:#666970}
+.ntf-n-h b{font-weight:600;color:#1d1e20;text-transform:uppercase;letter-spacing:.3px}
+.ntf-n-h span{font-weight:600;color:#966440}
+.ntf-n-h span::before{content:"·";margin-right:3px;color:#959aa2}
+.ntf-n-h i{margin-left:auto;font-style:normal}
+.ntf-n-t{margin-top:1.5px;font-size:8.6px;line-height:11px;font-weight:600}
+.ntf-n-b{font-size:8.2px;line-height:10.8px;color:#2c2c2c}
+
+/* part 2: the "on location" alert opens */
+.ntf-dim{position:absolute;inset:0;background:rgba(10,8,6,.42);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);opacity:0;transition:opacity .5s ease}
+.ntf-open{position:absolute;left:8px;right:8px;top:116px;opacity:0;transform:translateY(16px) scale(.94);transform-origin:50% 0;
+  transition:opacity .4s ease,transform .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.is-open .ntf-dim{opacity:1}
+.is-open .ntf-open{opacity:1;transform:none}
+.ntf-card.is-big{flex-direction:column;gap:0;padding:10px 10px 10px;border-radius:15px;background:rgba(252,250,247,.96)}
+.ntf-card.is-big .ntf-n-h{gap:4px}
+.ntf-card.is-big .ntf-app{width:15px;height:15px;border-radius:3.5px;margin-right:2px}
+.ntf-card.is-big > .ntf-n-t{margin:6px 0 2px;font-size:10.5px;line-height:14px}
+.ntf-o-row{display:flex;align-items:center;gap:7px;margin-top:7px;padding-top:7px;border-top:.6px solid rgba(29,30,32,.1);
+  opacity:0;transform:translateY(6px);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+.ntf-o-row > span:not(.cimg):not(.plate){display:flex;flex-direction:column;min-width:0}
+.ntf-o-row b{font-size:9.2px;line-height:12px;font-weight:600}
+.ntf-o-row i{font-style:normal;font-size:7.8px;line-height:10.5px;color:#666970}
+.ntf-o-drv .av{width:28px;height:28px;border-radius:50%;object-fit:cover}
+.ntf-o-car .cimg{width:44px;height:28px;border-radius:4px;background:#f2f2f2;position:relative;overflow:hidden;flex:none}
+.ntf-o-car .cimg img{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:contain;mix-blend-mode:multiply}
+.ntf-o-car .plate{margin-left:auto;padding:2px 4px;border:.8px solid #1d1e20;border-radius:3px;font-size:7.6px;line-height:9px;font-weight:600;letter-spacing:.5px}
+.ntf-o-loc svg{flex:none;margin:0 8.5px}
+.ntf-o-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px;opacity:0;transition:opacity .35s ease}
+.ntf-o-btns span{padding:6px 0;border-radius:7px;background:rgba(29,30,32,.06);text-align:center;font-size:8.2px;line-height:10px;font-weight:600}
+.is-open .ntf-o-row,.is-open .ntf-o-btns{opacity:1;transform:none}
+.is-open .ntf-o-drv{transition-delay:.25s}
+.is-open .ntf-o-car{transition-delay:.4s}
+.is-open .ntf-o-loc{transition-delay:.55s}
+.is-open .ntf-o-btns{transition-delay:.7s}
+
+/* ---------- phone 2: alert settings (from Figma "Savoya notification controls") ---------- */
+.ntf-set{position:absolute;inset:0;background:#fff;color:#1d1e20;overflow:hidden}
+.ntf-set-back{position:absolute;left:12.1px;top:38.1px;width:14.5px;height:14.5px}
+.ntf-set-back svg{width:14.5px;height:14.5px;display:block}
+.ntf-set-list{position:absolute;left:11.5px;right:12.3px;top:62.3px;display:flex;flex-direction:column;gap:12.1px}
+.ntf-set-title{font-size:14.5px;line-height:19.36px;font-weight:600;letter-spacing:.145px}
+.ntf-set-add{display:flex;gap:7.26px;margin-top:-7.26px}
+.ntf-set-add span{flex:1;padding:3.02px 7.26px;border:.6px solid #e0e2e6;border-radius:2.42px;text-align:center;font-size:9.68px;line-height:14.5px;font-weight:600;color:#966440;white-space:nowrap}
+.ntf-rc{border:.6px solid #e0e2e6;border-radius:2.42px;overflow:hidden;padding-top:7.26px}
+.ntf-rc-h{display:flex;gap:6.05px;padding:0 7.26px 7.26px}
+.ntf-av{width:38.71px;height:38.71px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 .8px rgba(0,0,0,.08);display:grid;place-items:center;
+  font-size:14.5px;line-height:22.6px;font-weight:500;color:#4e5055;letter-spacing:-.2px}
+.ntf-rc-t{display:flex;flex-direction:column;gap:1.21px;min-width:0;flex:1}
+.ntf-rc-t i{font-style:normal;font-size:7.26px;line-height:10.89px;font-weight:500;color:#a87952}
+.ntf-rc-t b{font-size:9.68px;line-height:14.5px;font-weight:600}
+.ntf-rc-t span{font-size:8.47px;line-height:12.1px;color:#4e5055}
+.ntf-rc-t .em{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ntf-rc-row{display:flex;align-items:center;gap:4.84px;padding:4.84px 7.26px;background:#faf5f0;overflow:hidden}
+.ntf-rc-row > svg{width:14.5px;height:14.5px;flex:none}
+.ntf-chip{flex:none;display:inline-flex;align-items:center;padding:2.42px 7.26px;border:.6px solid #f3e5d8;border-radius:20.6px;background:#fff;
+  font-size:7.26px;line-height:10.89px;color:#666970;white-space:nowrap;transition:background-color .3s,border-color .3s,color .3s}
+.ntf-chip i{display:inline-flex;width:0;overflow:hidden;opacity:0;transition:width .3s cubic-bezier(.2,.8,.2,1),margin .3s,opacity .2s}
+.ntf-chip i svg{width:8px;height:8px;flex:none}
+.ntf-chip.is-on{background:#7d5336;border-color:#7d5336;color:#fff}
+.ntf-chip.is-on i{width:8px;margin-right:2.4px;opacity:1}
+.ntf-save{position:absolute;left:0;right:0;bottom:0;height:62px;padding:7.86px 14.5px 0;background:#fff;z-index:2}
+.ntf-save-line{position:absolute;left:0;right:0;top:0;height:.6px;background:#e0e2e6}
+.ntf-save-btn{position:relative;display:block;height:26.6px;border-radius:2.42px;background:#000;color:#fff;overflow:hidden;
+  font-size:9.68px;line-height:26.6px;font-weight:600;text-align:center}
+.ntf-save-btn > span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:3px;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.ntf-save-btn .b{transform:translateY(100%)}
+.ntf-save-btn .b svg{width:9px;height:9px}
+.is-saved .ntf-save-btn .a{transform:translateY(-100%)}
+.is-saved .ntf-save-btn .b{transform:none}
+.ntf-tap{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(150,100,64,.28);
+  box-shadow:0 0 0 1px rgba(150,100,64,.55);opacity:0;pointer-events:none;z-index:4}
+.ntf-tap.is-go{animation:ntfTap .55s ease-out}
+@keyframes ntfTap{0%{opacity:.95;transform:scale(.45)}100%{opacity:0;transform:scale(1.35)}}
+
+/* ---------- pause / play ---------- */
+.ntf-toggle{position:absolute;left:20px;bottom:20px;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:5;transition:background-color .2s,border-color .2s}
+.ntf-toggle:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.5)}
+.ntf-toggle:focus-visible{outline:2px solid #dd9058;outline-offset:2px}
+.ntf-toggle svg{width:10px;height:10px}
+.ntf-toggle .i-play{display:none}
+.ntf[data-state="paused"] .ntf-toggle .i-pause{display:none}
+.ntf[data-state="paused"] .ntf-toggle .i-play{display:block}
+.ntf-stage.is-held *{animation-play-state:paused!important}
+@media (max-width:767px){.ntf-toggle{left:10px;bottom:10px;width:26px;height:26px}}
