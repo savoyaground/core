@@ -1,0 +1,87 @@
+/* ==========================================================================
+   Savoya · Online portal (Technology page). Pairs with portal.js.
+   Static layout lives in Webflow classes (ptl-section, ptl-container, ptl-row,
+   ptl-col, ptl-media, ptl-art, ptl-stage, ptl-browser, ptl-chrome, ptl-dot,
+   ptl-url, ptl-shot, ptl-phone, ptl-card, ptl-card-overline, ptl-card-title,
+   ptl-caps, ptl-cap, ptl-features, ptl-feature-title, ptl-feature-text).
+   This file: the artboard window (mobile crop), the JS-built phone, and the
+   entrance states.
+   ========================================================================== */
+
+/* artboard window: desktop shows all 616 px; mobile shows x 150–616 */
+.ptl-art{--ptl-vw:616;--ptl-vx:0}
+@media (max-width:767px){.ptl-art{--ptl-vw:466;--ptl-vx:150}}
+.ptl-stage{transform-origin:0 0}
+
+/* ---------- phone (app home screen, from Figma "Savoya mobile dashboard") ---------- */
+.ptl-ph-in{position:absolute;left:0;top:0;width:343.02px;height:580px;transform:scale(.56);transform-origin:0 0}   /* .ptl-phone is the 192 × 325 box */
+.ptl-frame{position:absolute;left:70.89px;top:1.39px;width:268.25px;height:544.9px;max-width:none}
+.ptl-screen{position:absolute;left:85.07px;top:13.98px;width:240.26px;height:519.66px;border-radius:24px;overflow:hidden;background:#fff;
+  font-family:"Inter Variable",Inter,system-ui,sans-serif;color:#1d1e20;-webkit-font-smoothing:antialiased}
+.ptl-ui{position:absolute;left:0;top:0;width:225.55px;height:487.84px;transform:scale(1.06521);transform-origin:0 0}
+.ptl-ui *{box-sizing:border-box}
+.ptl-ui img,.ptl-ui svg{max-width:none;display:block}
+.ptl-home{position:absolute;inset:0;background:#fff;overflow:hidden}
+.ptl-sb{position:absolute;left:0;top:0;width:100%;height:29.45px;z-index:2}
+.ptl-sb .t{position:absolute;left:25px;top:10px;font-size:10.4px;line-height:12px;font-weight:600}
+.ptl-sb svg{position:absolute;right:23px;top:10.5px;width:45px;height:9.2px}
+.ptl-home-logo{position:absolute;left:12.53px;top:39.47px}
+.ptl-home-cards{position:absolute;z-index:1;left:12.53px;top:72.05px;width:200.49px;display:flex;flex-direction:column;gap:7.52px}
+.ptl-hc{display:flex;flex-direction:column;gap:10.02px;padding:7.52px;border:.63px solid #e0e2e6;border-radius:5.01px;background:#fff}
+.ptl-hc-top{display:flex;align-items:flex-start;justify-content:space-between}
+.ptl-hc-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2.51px}
+.ptl-hc-txt b{font-size:12.53px;line-height:18.8px;font-weight:600;letter-spacing:-.21px}
+.ptl-hc-txt span{font-size:8.77px;line-height:12.53px;color:#666970;padding-right:4px}
+.ptl-hc-ic{width:25.06px;height:25.06px;flex:none;border-radius:2.51px;background:#f3e5d8;display:grid;place-items:center}
+.ptl-btn{display:flex;align-items:center;gap:6.27px;padding:7.52px 10.02px;border-radius:2.51px;border:.63px solid #cdd0d6;
+  font-size:10.02px;line-height:15.04px;font-weight:600;color:#000}
+.ptl-btn span{flex:1}
+.ptl-btn.is-dark{background:#000;border-color:#000;color:#fff}
+.ptl-hc .ptl-btn + .ptl-btn{margin-top:-2.5px}
+.ptl-banner{position:absolute;left:0;bottom:49.82px;width:225.55px;height:187.96px;overflow:hidden}
+.ptl-banner .city{position:absolute;left:0;top:52px;width:335.19px;height:196.73px;object-fit:cover;object-position:50% 100%}
+.ptl-banner .ell{position:absolute;left:50%;top:50%;margin:7.6px 0 0 -81.8px}
+.ptl-banner p{position:absolute;left:50%;top:104.63px;margin:0;transform:translateX(-50%);white-space:nowrap;font-size:10.02px;line-height:12.53px;color:#a87952}
+.ptl-banner .car{position:absolute;left:50%;top:102.9px;width:156px;height:112.32px;margin-left:-77.5px;object-fit:contain;opacity:.9}
+.ptl-nav{position:absolute;left:0;bottom:21px;width:225.55px;display:flex;border-top:.63px solid #e0e2e6;background:#fff}
+.ptl-nav-i{flex:1;display:flex;flex-direction:column;align-items:center;gap:1.25px;padding:7.52px 2px 2.51px;border-top:2.51px solid transparent;margin-top:-.63px}
+.ptl-nav-i span{font-size:7.52px;line-height:11.28px;font-weight:500;color:#666970;white-space:nowrap}
+.ptl-nav-i.is-on{border-top-color:#a87952}
+.ptl-nav-i.is-on span{color:#a87952}
+.ptl-call{position:absolute;left:177.93px;top:394.08px;width:35.09px;height:35.09px;border-radius:50%;background:rgba(0,0,0,.96);
+  border:.63px solid #4e5055;box-shadow:0 0 7.5px rgba(0,0,0,.25);display:grid;place-items:center}
+.ptl-hi{position:absolute;left:0;bottom:0;width:100%;height:21.3px;background:#fff}
+.ptl-hi i{position:absolute;left:50%;bottom:5.31px;width:83.95px;height:3.13px;margin-left:-42px;border-radius:60px;background:#000}
+
+/* capability card dividers (drawn here so they can animate) */
+.ptl-cap::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:#c3c4d7}
+
+/* desktop capture split into layers (portal.js) */
+.ptl-shot-wrap{position:relative}
+.ptl-slice{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;display:block;opacity:0}
+.ptl.is-in .ptl-slice{transition:opacity .65s cubic-bezier(.25,.1,.25,1)}
+.ptl.is-ready .ptl-shot-wrap > .ptl-shot{visibility:hidden}
+.ptl.is-in .ptl-slice{opacity:1}
+
+/* ---------- entrance (once, when the card scrolls into view) ---------- */
+/* transitions only once .is-in is set, so the hidden state snaps on instead of fading out */
+.ptl.is-in .ptl-browser,.ptl.is-in .ptl-phone,.ptl.is-in .ptl-card-overline,.ptl.is-in .ptl-card-title,
+.ptl.is-in .ptl-cap,.ptl.is-in .ptl-hc{transition:opacity .8s cubic-bezier(.25,.1,.25,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.ptl.is-ready:not(.is-in) .ptl-browser{opacity:0;transform:translateY(28px)}
+.ptl.is-ready:not(.is-in) .ptl-phone{opacity:0;transform:translateY(64px)}
+.ptl.is-ready:not(.is-in) .ptl-card-overline,.ptl.is-ready:not(.is-in) .ptl-card-title,
+.ptl.is-ready:not(.is-in) .ptl-cap,.ptl.is-ready:not(.is-in) .ptl-hc{opacity:0;transform:translateY(8px)}
+.ptl-cap::before{transform-origin:0 50%}
+.ptl.is-in .ptl-cap::before{transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.ptl.is-ready:not(.is-in) .ptl-cap::before{transform:scaleX(0)}
+.ptl.is-in .ptl-browser{transition-delay:.05s}
+.ptl.is-in .ptl-card-overline{transition-delay:.2s}
+.ptl.is-in .ptl-card-title{transition-delay:.3s}
+.ptl.is-in .ptl-cap:nth-child(1),.ptl.is-in .ptl-cap:nth-child(1)::before{transition-delay:.45s}
+.ptl.is-in .ptl-cap:nth-child(2),.ptl.is-in .ptl-cap:nth-child(2)::before{transition-delay:.57s}
+.ptl.is-in .ptl-cap:nth-child(3),.ptl.is-in .ptl-cap:nth-child(3)::before{transition-delay:.69s}
+.ptl.is-in .ptl-cap:nth-child(4),.ptl.is-in .ptl-cap:nth-child(4)::before{transition-delay:.81s}
+.ptl.is-in .ptl-phone{transition-delay:1.95s}
+.ptl.is-in .ptl-hc:nth-child(1){transition-delay:2.3s}
+.ptl.is-in .ptl-hc:nth-child(2){transition-delay:2.42s}
+@media (prefers-reduced-motion:reduce){.ptl.is-ready *{transition:none!important}.ptl.is-ready .ptl-shot-wrap > .ptl-shot{visibility:visible}}
