@@ -1,0 +1,72 @@
+/* ==========================================================================
+   FLEET SELECTOR (component: V2 Fleet) · savoyaground/core/fleet.css
+   Layout and colours are Webflow classes (flt-*). This file only holds what
+   Webflow can't express: the dragging states (descendant selectors) and the
+   gold lap around the tab pill (pseudo-elements, masks, animated angle).
+   The lap uses the same comet + halo gradients as .btn-dark in buttons.css.
+   ========================================================================== */
+
+/* While the pill or a vehicle is being dragged, follow the pointer directly */
+.flt-tabs.is-dragging .flt-tab-pill,
+.flt-media.is-dragging .flt-track { transition: none; }
+.flt-tabs.is-dragging,
+.flt-tabs.is-dragging .flt-tab { cursor: grabbing; }
+
+/* While dragging, only the tab under the pill is white */
+.flt-tabs.is-dragging .flt-tab.is-active:not(.is-over) { color: #1D1D1D; }
+
+/* A newly selected category fades up */
+@keyframes flt-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.flt-pane.is-active { animation: flt-in .45s ease both; }
+
+/* Gold lap: runs once after the pill settles on a tab (fleet.js adds .is-lap) */
+@property --flt-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes flt-lap {
+  0%   { --flt-angle: 0deg;   opacity: 0; }
+  12%  { opacity: 1; }
+  82%  { opacity: 1; }
+  100% { --flt-angle: 360deg; opacity: 0; }
+}
+.flt-tab-pill::before,
+.flt-tab-pill::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+/* comet: thin gold edge */
+.flt-tab-pill::before {
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--flt-angle),
+    rgba(197, 97, 41, 0) 0%, rgba(197, 97, 41, 0) 27%, rgba(197, 97, 41, .35) 32%,
+    #C56129 48%, #DD9058 75%, #F5AD59 97%, rgba(245, 173, 89, 0) 98.5%) border-box;
+}
+/* halo: soft glow that rides with the head, outside the pill only */
+.flt-tab-pill::after {
+  inset: -16px;
+  padding: 16px;
+  border-radius: 40px;
+  background: conic-gradient(from var(--flt-angle),
+    rgba(197, 97, 41, 0) 0%, rgba(197, 97, 41, 0) 70%, rgba(197, 97, 41, .5) 88%,
+    #F5AD59 97%, rgba(245, 173, 89, 0) 99%) content-box;
+  filter: blur(7px);
+}
+.flt-tab-pill.is-lap::before,
+.flt-tab-pill.is-lap::after { animation: flt-lap 1.2s linear 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .flt-tab-pill.is-lap::before,
+  .flt-tab-pill.is-lap::after,
+  .flt-pane.is-active { animation: none; }
+  .flt-track, .flt-tab-pill { transition: none; }
+}
