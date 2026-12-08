@@ -9,7 +9,7 @@
 .sty-section{--ivory:#FFFCF8;--black:#141313;--ink:#1D1D1D;--dark-grey:#2C2C2C;--mid-grey:#666;--light-grey:#C9C6C2;--line:#E9E4DD;--copper:#C56129;--copper-lt:#DD9058;--white:#fff;--green:#2E9E5B}
 .sty-stage,.sty-stage *{box-sizing:border-box}
 .sty-stage{font-family:"Inter Variable",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.sty-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--copper);flex:none}
+.sty-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:linear-gradient(135deg,var(--gradient-start,#C56129),var(--gradient-end,#F5AD59));flex:none}
 
 /* stage overlay parts (built by story.js) */
 .sty-scene{position:absolute;inset:0;display:grid;place-items:center;padding:56px 40px 72px;opacity:0;transform:translateY(16px) scale(.985);transition:opacity .55s ease,transform .7s cubic-bezier(.22,1,.36,1);pointer-events:none}
@@ -91,7 +91,7 @@
 .nt{background:rgba(255,252,248,.9);color:var(--ink);border-radius:24px;padding:14px 16px;margin-bottom:10px;font-size:15px;line-height:1.35;opacity:0;transform:translateY(-16px);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .nt-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:13px;color:var(--mid-grey)}
 .nt-h b{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600}
-.nt-h b::before{content:"S";width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:var(--black);color:var(--copper-lt);font-size:12px}
+.nt-h b::before{content:"";flex:0 0 22px;width:22px;height:22px;border-radius:6px;background:#141313 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cpath fill='%23fff' d='M81.9993 56.1636V30.3005L42.3161 7L14.001 23.6353V30.18L65.874 60.6281L42.3273 74.4608L30.5657 67.5511V47.6409L25.368 44.5907V64.5129L19.1967 60.8869V40.9757L14 37.9245V63.7886L53.6841 87.0881L81.9983 70.4538V63.9091L30.1263 33.4609L53.672 19.6272L65.4316 26.536V46.4462L70.6313 49.4964V29.5752L76.8026 33.2001V53.1134L81.9993 56.1636ZM76.8016 67.0345V67.5501L53.6841 81.133L47.3956 77.439L70.9515 63.6001L76.8016 67.0345ZM25.0489 30.488L19.1977 27.0546V26.539L42.3161 12.956L48.6027 16.6492L25.0489 30.488Z'/%3E%3C/svg%3E") center/62% no-repeat}
 .nt strong{font-weight:600}
 .play .nt{animation:ntIn .6s cubic-bezier(.22,1,.36,1) both}
 .play .nt:nth-child(2){animation-delay:.3s}.play .nt:nth-child(3){animation-delay:1s}
