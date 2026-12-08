@@ -128,6 +128,9 @@
       });
     });
     bar.setAttribute('role', 'tablist');
+    /* tabs are <a> links in Webflow: stop the browser's native link drag so the pill can be grabbed */
+    tabs.forEach(function (t) { t.setAttribute('draggable', 'false'); });
+    bar.addEventListener('dragstart', function (e) { e.preventDefault(); });
     bar.addEventListener('keydown', function (e) {
       var i = tabs.indexOf(current());
       if (e.key === 'ArrowRight') { e.preventDefault(); select((i + 1) % tabs.length); tabs[(i + 1) % tabs.length].focus(); }
@@ -139,6 +142,7 @@
     bar.addEventListener('pointerdown', function (e) {
       var cur = current();
       if (e.target.closest('.flt-tab') !== cur || e.button > 0) return;
+      e.preventDefault();
       grab = { x: e.clientX, left: cur.offsetLeft, moved: false };
       try { bar.setPointerCapture(e.pointerId); } catch (err) {}
     });

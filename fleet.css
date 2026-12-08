@@ -15,9 +15,9 @@
 /* While dragging, only the tab under the pill is white */
 .flt-tabs.is-dragging .flt-tab.is-active:not(.is-over) { color: #1D1D1D; }
 
-/* A newly selected category fades up */
-@keyframes flt-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.flt-pane.is-active { animation: flt-in .45s ease both; }
+/* The pill can be grabbed: no text selection or touch scrolling sideways on the bar */
+.flt-tabs { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.flt-tabs .flt-tab { -webkit-user-drag: none; }
 
 /* Gold lap: runs once after the pill settles on a tab (fleet.js adds .is-lap) */
 @property --flt-angle {
@@ -66,7 +66,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .flt-tab-pill.is-lap::before,
-  .flt-tab-pill.is-lap::after,
-  .flt-pane.is-active { animation: none; }
+  .flt-tab-pill.is-lap::after { animation: none; }
   .flt-track, .flt-tab-pill { transition: none; }
 }

@@ -1,0 +1,38 @@
+/* ==========================================================================
+   WHERE WE SERVE (component: V2 Where We Serve) · savoyaground/core/wws.css
+   Layout lives in Webflow (wws-* classes). This file only holds what Webflow
+   classes can't express: the city tile hover (a child reacting to its parent)
+   and the odometer that wws.js builds inside each .wws-stat-num.
+   ========================================================================== */
+
+/* City tiles: photo zooms and arrow nudges up-right on hover */
+@media (hover: hover) {
+  .wws-city:hover .wws-photo { transform: scale(1.04); }
+  .wws-city:hover .wws-arrow { transform: translate(3px, -3px); }
+}
+.wws-city:focus-visible { outline: 2px solid #C56129; outline-offset: 3px; }
+
+.wws-stat-num { font-variant-numeric: tabular-nums; }
+.wws-odo { display: inline-flex; align-items: flex-start; }
+.wws-odo-digit {
+  display: inline-block;
+  height: var(--odo-h, 1.15em);
+  overflow: hidden;
+  /* soft fade at the top and bottom edge of each wheel, like a clock drum */
+  -webkit-mask: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  mask: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+}
+.wws-odo-strip {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(0);
+  transition: transform var(--odo-dur, 1.8s) cubic-bezier(.16, 1, .3, 1) var(--odo-delay, 0s);
+}
+.wws-odo-strip > span { display: block; height: var(--odo-h, 1.15em); }
+.wws-odo-sign { display: inline-block; opacity: 0; transition: opacity .5s ease var(--odo-sign-delay, 1.4s); }
+.wws-odo.is-run .wws-odo-sign { opacity: 1; }
+.wws-odo.is-done .wws-odo-digit { -webkit-mask: none; mask: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wws-odo-strip, .wws-odo-sign, .wws-photo, .wws-arrow { transition: none; }
+}

@@ -1,0 +1,62 @@
+/* ==========================================================================
+   PLAN YOUR TRIP (component: V2 Plan Your Trip) · savoyaground/core/plan.css
+   Layout and colours are Webflow classes (ptr-*). This file only holds what
+   Webflow classes can't express: the gold focus ring (gradient border via
+   mask), native date/time picker styling, list dots and state classes that
+   plan.js toggles (.is-spun, .is-disabled).
+   ========================================================================== */
+
+.ptr-panel .w-form { margin: 0; }
+.ptr-input { color-scheme: dark; }
+.ptr-input::placeholder { color: rgba(255, 252, 248, .42); }
+.ptr-input::-webkit-calendar-picker-indicator { opacity: .55; cursor: pointer; }
+.ptr-input.is-empty { color: rgba(255, 252, 248, .42); }
+
+/* Fields: hairline at rest, brighter on hover, gold gradient ring on focus */
+.ptr-control { transition: border-color .25s, background-color .25s, box-shadow .25s; }
+.ptr-control:hover { border-color: rgba(255, 252, 248, .28); }
+.ptr-control::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(135deg, var(--gradient-start, #C56129), var(--gradient-end, #F5AD59));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s;
+}
+.ptr-control:focus-within { background-color: rgba(255, 252, 248, .06); box-shadow: 0 0 0 4px rgba(197, 97, 41, .16); }
+.ptr-control:focus-within::after { opacity: 1; }
+
+/* Swap pickup / drop-off */
+.ptr-swap { transition: transform .45s cubic-bezier(.22, 1, .36, 1), background-color .25s; }
+.ptr-swap:hover { background-color: #34302E; }
+.ptr-swap.is-spun { transform: rotate(180deg); }
+@media screen and (max-width: 767px) {
+  .ptr-swap { transform: rotate(90deg); }
+  .ptr-swap.is-spun { transform: rotate(270deg); }
+}
+
+/* Passenger stepper */
+.ptr-step { transition: background-color .2s, opacity .2s; user-select: none; }
+.ptr-step:hover { background-color: rgba(255, 252, 248, .12); }
+.ptr-step.is-disabled { opacity: .35; pointer-events: none; }
+.ptr-count { font-variant-numeric: tabular-nums; }
+
+/* Trust points: gradient dot */
+.ptr-trust-item::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--gradient-start, #C56129), var(--gradient-end, #F5AD59));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ptr-control, .ptr-control::after, .ptr-swap, .ptr-step { transition: none; }
+}
