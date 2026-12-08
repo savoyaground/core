@@ -1,0 +1,26 @@
+/* ==========================================================
+   TRANSPARENT NAV OVER THE HERO (Main Nav V2, .nc1-nav)
+   Load only on pages that want it (Home V2 for now), with nav-transparent.js.
+   nav-transparent.js adds:
+     .nc1-nav.is-transparent  nav sits over the hero (hero pulled up under it)
+     .nc1-nav.is-solid        back to the white nav: page scrolled, or the mega menu /
+                              mobile menu is open
+   While transparent: white logo, white links, white Sign In keyline, soft dark
+   scrim at the top for legibility. Book Now keeps its gradient.
+   ========================================================== */
+.nc1-nav.is-transparent{margin-bottom:calc(var(--nc1-h, 88px) * -1);transition:background-color .35s ease,box-shadow .35s ease}
+.nc1-nav.is-transparent .nc1-bar{transition:background-color .35s ease}
+.nc1-nav.is-transparent .nc1-logo-img{transition:filter .35s ease}
+
+.nc1-nav.is-transparent:not(.is-solid){background-color:transparent}
+.nc1-nav.is-transparent:not(.is-solid) .nc1-bar{background-color:transparent;background-image:linear-gradient(180deg,rgba(20,19,19,.45) 0%,rgba(20,19,19,0) 100%)}
+.nc1-nav.is-transparent:not(.is-solid) .nc1-logo-img{filter:brightness(0) invert(1)}
+.nc1-nav.is-transparent:not(.is-solid) .nc1-tab,
+.nc1-nav.is-transparent:not(.is-solid) .nc1-burger{color:#fff}
+.nc1-nav.is-transparent:not(.is-solid) .btn-keyline{color:#fff;border-color:rgba(255,255,255,.7)}
+
+.nc1-nav.is-transparent.is-solid{box-shadow:0 1px 0 rgba(20,19,19,.08)}
+
+@media (prefers-reduced-motion:reduce){
+  .nc1-nav.is-transparent,.nc1-nav.is-transparent .nc1-bar,.nc1-nav.is-transparent .nc1-logo-img{transition:none}
+}

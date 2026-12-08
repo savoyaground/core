@@ -49,7 +49,7 @@
 .bk-cars{display:flex;gap:8px;margin:4px 0 14px}
 .bk-car{flex:1;padding:8px 6px;border:1px solid #EEE9E2;border-radius:10px;text-align:center;font-size:12px;color:var(--mid-grey)}
 .bk-car.sel{border-color:var(--copper);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--copper)}
-.bk-btn{display:flex;justify-content:center;align-items:center;gap:8px;height:42px;border-radius:10px;background:linear-gradient(90deg,#C56129,#DD9058);color:var(--white);font-weight:600}
+.bk-btn{display:flex;justify-content:center;align-items:center;gap:8px;height:42px;border-radius:10px;background:#1d1d1d;color:var(--white);font-weight:600}
 .bk-btn .ok,.fl-status .b{opacity:0}
 .swap{display:inline-grid}.swap>*{grid-area:1/1;transition:opacity .3s ease}
 .play .bk-btn{animation:bkPress .5s ease 1s both}
