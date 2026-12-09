@@ -21,6 +21,15 @@
 
 .nc1-nav.is-transparent.is-solid{box-shadow:0 1px 0 rgba(20,19,19,.08)}
 
+/* no grey line under the bar while it's transparent */
+.nc1-nav.is-transparent:not(.is-solid) .nc1-bar{border-bottom-color:transparent}
+
+/* Tablet / phone: the hero copy sits at the top of the hero, so push it below the nav
+   (64px bar + 40px breathing room). Desktop centers the copy, so it already clears. */
+@media (max-width:991px){
+  .nc1-nav.is-transparent ~ .v2-hero-parallax > .v2-hero-content{padding-top:104px}
+}
+
 @media (prefers-reduced-motion:reduce){
   .nc1-nav.is-transparent,.nc1-nav.is-transparent .nc1-bar,.nc1-nav.is-transparent .nc1-logo-img{transition:none}
 }
