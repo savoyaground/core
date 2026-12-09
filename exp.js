@@ -62,7 +62,7 @@
     }
     function go(i, user) { cur = ((i % n) + n) % n; layout(); if (user) restart(); }
     function goReal(r) { go(Math.abs(off(r)) <= Math.abs(off(r + m)) ? r : r + m, true); }
-    function restart() { clearInterval(timer); if (!reduce && started) timer = setInterval(function () { go(cur + 1); }, 4500); }
+    function restart() { clearInterval(timer); if (!reduce && started) timer = setInterval(function () { go(cur + 1); }, 7000); } // 7s per screen (was 4.5s; stakeholder ask: 2-3s slower)
 
     if (prev) prev.addEventListener('click', function (e) { e.preventDefault(); go(cur - 1, true); });
     if (next) next.addEventListener('click', function (e) { e.preventDefault(); go(cur + 1, true); });
