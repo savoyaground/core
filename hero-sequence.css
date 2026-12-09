@@ -21,3 +21,12 @@
 @media (prefers-reduced-motion:reduce){
   .hero-status-row{transition:none}
 }
+
+/* Live badge ("Live in 300+ markets worldwide", .hero-badge): waits for the headline.
+   The headline fades in word by word (animation.js adds .word-fade-play; the last word
+   ends ~1.2s in), then the badge fades up. Only hidden when JS runs (.w-mod-js). */
+.w-mod-js .v2-hero-parallax .hero-badge{opacity:0;transform:translateY(8px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+.w-mod-js .v2-hero-parallax:has(.word-fade-play) .hero-badge{opacity:1;transform:none;transition-delay:1.15s}
+@media (prefers-reduced-motion:reduce){
+  .w-mod-js .v2-hero-parallax .hero-badge{opacity:1;transform:none;transition:none}
+}

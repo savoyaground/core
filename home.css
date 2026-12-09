@@ -1,0 +1,184 @@
+/* ==========================================================
+   HOME PAGE · savoyaground/core/home.css
+   Page-level styles for Home V2 / V3 (moved out of the page custom code, Dec 9).
+   Link in the page head. Section styles that belong to one component keep
+   their own file (story, journey, fleet, wws, plan, exp, hero-sequence).
+   ========================================================== */
+
+/* ==========================================================
+   HERO STATUS CARDS
+   Component: Hero Parallax > Home variant. Lordicon icons in the status cards ([data-status-icon]),
+   card text timing, AI Glare ring around each card, live-dot pulse on the Hero Status Badge.
+   Needs the Lordicon element (loaded from the page footer).
+   ========================================================== */
+
+.hero-status-icon lord-icon{width:28px;height:28px;display:block}
+.hero-status-card .hero-status-row .character-fade-char{transition-delay:calc(700ms + var(--character-index) * 20ms)}
+.hero-status-card .hero-status-row ~ .hero-status-row .character-fade-char{transition-delay:calc(900ms + var(--character-index) * 20ms)}
+.hero-status-card .hero-status-row ~ .hero-status-row ~ .hero-status-row .character-fade-char{transition-delay:calc(1100ms + var(--character-index) * 20ms)}
+@media (prefers-reduced-motion:reduce){.hero-status-card .character-fade-char{transition-delay:0s!important}}
+
+/* AI Glare ring: the Home variant shows 3 separate cards, so the light runs around each card
+   instead of around the whole (transparent) stack. Works for the floating cards (in .v2-hero-bg)
+   and the inline cards (next to the heading). Ring shape copied from animation.css. */
+.v2-hero-parallax:has(.hero-ai-glare) .hero-status-card.is-parallax::before{display:none}
+.v2-hero-parallax:has(.hero-ai-glare) .hero-status-card.is-parallax .hero-status-row{position:relative}
+.v2-hero-parallax:has(.hero-ai-glare) .hero-status-card.is-parallax .hero-status-row::before{content:"";position:absolute;inset:-2px;z-index:2;padding:2px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--ai-glare-angle),transparent 0deg,transparent 200deg,#f4c79a 250deg,#dd9058 290deg,#c56129 320deg,transparent 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ai-glare-spin 3.6s linear infinite}
+.v2-hero-parallax:has(.hero-ai-glare) .hero-status-card.is-parallax .hero-status-row ~ .hero-status-row::before{animation-delay:-1.2s}
+.v2-hero-parallax:has(.hero-ai-glare) .hero-status-card.is-parallax .hero-status-row ~ .hero-status-row ~ .hero-status-row::before{animation-delay:-2.4s}
+@media (prefers-reduced-motion:reduce){.v2-hero-parallax .hero-status-card.is-parallax .hero-status-row::before{animation:none;display:none}}
+
+/* Live status light: soft pulse on the green dot in the Hero Status Badge */
+.hero-badge-dot{position:relative}
+.hero-badge-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:#34c759;pointer-events:none;animation:svLivePulse 2s cubic-bezier(0,0,.2,1) infinite}
+@keyframes svLivePulse{0%{transform:scale(1);opacity:.7}80%,100%{transform:scale(3.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.hero-badge-dot::after{animation:none;display:none}}
+
+/* ==========================================================
+   BOOKING WIDGET
+   Component: Booking Widget (Hero Parallax, Toggle: Booking Widget). Tabs switch the fields; every
+   change writes trip_type, pickup, dropoff, date, time, hours, flight onto the Book Now link.
+   site.js then adds UTM / gclid / HubSpot ids and opens core.savoya.net.
+   ========================================================== */
+
+/* Home hero container = site section system: 3.33% side padding, content max 1920px centered.
+   Same value on the copy (here) and .hero-booking (left/right). The widget itself (.bw-widget)
+   fills that container up to 1680px wide, centered. */
+.v2-hero-parallax:has(> .hero-booking) > .v2-hero-content{padding-left:max(3.33%, calc(50% - 960px));padding-right:max(3.33%, calc(50% - 960px))}
+/* Hero with the booking widget on: as tall as the photo, widget pinned near the bottom (desktop);
+   stacked under the copy on tablet / mobile. Only applies when Toggle: Booking Widget is on. */
+@media (min-width:992px){
+  .v2-hero-parallax:has(> .hero-booking){height:90vh;min-height:780px}
+  .v2-hero-parallax:has(> .hero-booking) > .v2-hero-bg{height:100%}
+}
+@media (max-width:991px){
+  .v2-hero-parallax:has(> .hero-booking){flex-direction:column;height:auto}
+  .v2-hero-parallax:has(> .hero-booking) > .v2-hero-bg{top:0;bottom:0;height:auto}
+}
+.bw-field.is-off{display:none!important}
+.bw-icon svg{width:24px;height:24px;display:block}
+.bw-input:focus{outline:none}
+.bw-tab:focus-visible{outline:2px solid var(--gradient-start);outline-offset:2px}
+select.bw-input{-webkit-appearance:none;appearance:none;cursor:pointer}
+
+/* Field dividers (desktop): a straight 1px line centered in the 8px gap, in front of every visible
+   field except the first. Hidden next to a field you hover or type in. */
+@media (min-width:992px){
+  .bw-fields > .bw-field{position:relative}
+  .bw-fields > .bw-field:not(.is-off) ~ .bw-field:not(.is-off)::before{content:"";position:absolute;left:-4.5px;top:14px;bottom:14px;width:1px;background:#ebe7e1;pointer-events:none;transition:opacity .2s ease}
+  .bw-fields > .bw-field:hover::before,.bw-fields > .bw-field:focus-within::before,
+  .bw-fields > .bw-field:hover + .bw-field::before,.bw-fields > .bw-field:focus-within + .bw-field::before,
+  .bw-fields > .bw-field:hover + .bw-field.is-off + .bw-field::before,.bw-fields > .bw-field:focus-within + .bw-field.is-off + .bw-field::before{opacity:0}
+}
+
+/* Sliding tab: the dark active pill glides to the tab you pick. The pill takes its color and
+   radius from .bw-tab.is-active, so the Designer styles stay the source of truth. */
+.bw-tabs.has-slider{position:relative;isolation:isolate}
+.bw-tab-slider{position:absolute;top:0;left:0;z-index:0;pointer-events:none;transition:transform .4s cubic-bezier(.65,0,.35,1),width .4s cubic-bezier(.65,0,.35,1),height .4s cubic-bezier(.65,0,.35,1)}
+.bw-tabs.has-slider:not(.is-ready) .bw-tab-slider{transition:none}
+.bw-tabs.has-slider .bw-tab{position:relative;z-index:1;transition:color .3s ease,background-color .2s ease}
+.bw-tabs.has-slider .bw-tab.is-active{background-color:transparent!important}
+@media (prefers-reduced-motion:reduce){.bw-tab-slider{transition:none!important}}
+
+/* ==========================================================
+   FADE BLUR
+   Class .fade-blur on any block: starts transparent and blurred, sharpens in at 15% on screen.
+   Hidden only when Webflow JS runs (.w-mod-js). Still for reduced motion.
+   ========================================================== */
+
+.w-mod-js .fade-blur{opacity:0;filter:blur(12px);transition:opacity .9s cubic-bezier(.22,1,.36,1),filter .9s cubic-bezier(.22,1,.36,1)}
+.w-mod-js .fade-blur.is-in{opacity:1;filter:none}
+@media (prefers-reduced-motion:reduce){.w-mod-js .fade-blur{opacity:1;filter:none;transition:none}}
+
+/* ==========================================================
+   TRUSTED BY LOGO STRIP
+   Component: V2 Logo Carousel > Home variant. Dark strip, light label, logos loop right to left,
+   pause on hover.
+   ========================================================== */
+
+/* Dark strip. The shared .v2-companies.bg-light combo (used by the 5 light pages) outranks the
+   Home variant's background, so the dark background and light label are also set here. */
+.v2-companies.bg-light{background-color:var(--background-dark)}
+.v2-companies .v2-icp-header-02,.v2-companies .v2-icp-header-02 *{color:var(--light-grey)}
+/* Label letters start once the strip has mostly sharpened. */
+.v2-companies.fade-blur .character-fade-char{transition-delay:calc(400ms + var(--character-index) * 25ms)}
+
+/* Space between logos: 6% of the screen width (86px at 1440, 115px at 1920), never under 40px
+   or over 140px. Uses vw (not %) because the scrolling track sizes to its content. */
+.v2-companies{--sv-logo-gap:clamp(40px, 6vw, 140px)}
+.v2-companies .logo-carousel{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 8%,#000 92%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 8%,#000 92%,transparent 100%)}
+.v2-companies .logo-track.logo-track.is-looping{display:flex;align-items:center;width:max-content;gap:0;column-gap:0;animation:svLogoLoop var(--sv-logo-speed,40s) linear infinite;will-change:transform}
+.v2-companies .logo-track.is-looping .logo-item{margin-right:var(--sv-logo-gap)}
+.v2-companies .logo-carousel:hover .logo-track.is-looping{animation-play-state:paused}
+@keyframes svLogoLoop{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@media (prefers-reduced-motion:reduce){.v2-companies .logo-track.is-looping{animation:none}.v2-companies.fade-blur .character-fade-char{transition-delay:0s}}
+
+/* ==========================================================
+   TESTIMONIALS CAROUSEL
+   Section .tst-section (Swiper). Combo classes added by the script: .tst-stage.is-in,
+   .tst-wrapper.is-swiper, .tst-swiper.is-dragging, .tst-btn.is-disabled, .tst-cursor.is-on,
+   .tst-cursor-icon.is-left. Only CMS items with a Pull Quote show; cards feed Review JSON-LD.
+   ========================================================== */
+
+/* Only what the Designer can't hold: JS-only reveal, empty CMS fields, the "·" separator, touch. */
+.w-mod-js .tst-slide{opacity:0;transform:translate3d(0,16px,0);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--tst-i,0) * 80ms)}
+.w-mod-js .tst-stage.is-in .tst-slide{opacity:1;transform:none}
+.tst-avatar.w-dyn-bind-empty,.tst-role-part.w-dyn-bind-empty{display:none}
+.tst-role-part:not(.w-dyn-bind-empty) + .tst-role-part::before{content:"\00B7";margin:0 6px}
+@media (hover:none),(pointer:coarse){.tst-cursor{display:none}}
+@media (prefers-reduced-motion:reduce){.w-mod-js .tst-slide{opacity:1;transform:none;transition:none}}
+
+/* ==========================================================
+   TEAM CARDS · ENTRANCE
+   Component: V2 Team Cards ([data-aud]). Cards fade in 175ms apart, then chip, title, arrow,
+   benefit line. Same code as the Technology page (still inline there).
+   ========================================================== */
+
+.aud-stage .aud-fade{opacity:0;transform:translateY(8px);transition:opacity 1s cubic-bezier(.25,.1,.25,1),transform 1s cubic-bezier(.25,.1,.25,1)}
+.aud-stage .aud-fade.aud-fade-on{opacity:1;transform:translateY(0)}
+@media (prefers-reduced-motion:reduce){.aud-stage .aud-fade{opacity:1;transform:none;transition:none}}
+
+/* ==========================================================
+   TEAM CARDS · INTERACTION + DARK PANEL
+   Click a card: photo flies into the dark split panel, copy comes in line by line.
+   Prev / Next switch teams. Close or Escape reverse.
+   ========================================================== */
+
+.aud-stage.is-open .aud-detail{display:grid}
+.aud-stage.is-settled .aud-grid{visibility:hidden}
+.aud-stage[data-motion] .aud-close{pointer-events:none}
+.aud-item{transform-origin:50% 40%}
+.aud-card:hover .aud-photo{transform:scale(1.03)}
+.aud-card:hover .aud-arrow{transform:translateX(3px)}
+.aud-card:focus-visible,.aud-close:focus-visible,.aud-prev:focus-visible,.aud-next:focus-visible{outline:2px solid #c56129;outline-offset:3px}
+.aud-detail-list li{display:flex;gap:12px;align-items:baseline;padding:14px 0;border-top:1px solid rgba(29,29,29,.1);font-size:16px;line-height:1.4;color:#1d1d1d}
+.aud-detail-list li::before{content:"";flex:0 0 6px;height:6px;border-radius:50%;background:#c56129;transform:translateY(-2px)}
+.aud-count{font-variant-numeric:tabular-nums}
+.aud-motion{position:absolute;z-index:2;overflow:hidden;pointer-events:none;background:#141313}
+.aud-motion-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+@media screen and (max-width:767px){
+  .aud-stage.is-open{min-height:600px}
+  .aud-arrow svg{width:13px;height:13px}
+  .aud-detail-list li{padding:10px 0;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  .aud-photo,.aud-arrow{transition:none!important}
+}
+
+/* DARK PANEL (Dec 4): split panel in dark mode, white chevrons, minimal Close with an X drawn at cap height (link text is just "Close") */
+.aud-stage .aud-detail{background-color:#141313;border-color:rgba(255,255,255,.08)}
+.aud-stage .aud-detail-eyebrow{color:#dd9058}
+.aud-stage .aud-detail-title{color:#fffcf8}
+.aud-stage .aud-detail-desc{color:rgba(255,252,248,.72)}
+.aud-stage .aud-detail-list li{color:#fffcf8;border-top-color:rgba(255,255,255,.12)}
+.aud-stage .aud-count{color:rgba(255,252,248,.6)}
+.aud-stage .aud-prev,.aud-stage .aud-next{border:0;border-radius:0;background:none;color:#fff;opacity:.85;transition:opacity 200ms ease}
+.aud-stage .aud-prev:hover,.aud-stage .aud-next:hover{background:none;color:#fff;opacity:1}
+.aud-stage .aud-prev svg,.aud-stage .aud-next svg{display:none}
+.aud-stage .aud-prev::before,.aud-stage .aud-next::before{content:"";width:32px;height:32px;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E") center/contain no-repeat}
+.aud-stage .aud-next::before{transform:scaleX(-1)}
+.aud-stage .aud-close{top:24px;right:28px;min-height:0;padding:10px;margin:-10px;border:0;border-radius:0;background:none;color:#fff;opacity:.85;text-shadow:0 1px 8px rgba(0,0,0,.45);transition:opacity 200ms ease}
+.aud-stage .aud-close{gap:8px;line-height:1}
+.aud-stage .aud-close::after{content:"";width:.72em;height:.72em;flex:0 0 auto;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M1 1l8 8M9 1l-8 8'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M1 1l8 8M9 1l-8 8'/%3E%3C/svg%3E") center/contain no-repeat}
+.aud-stage .aud-close:hover{opacity:1}
+@media screen and (max-width:767px){.aud-stage .aud-close{top:16px;right:16px}}
