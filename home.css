@@ -182,3 +182,12 @@ select.bw-input{-webkit-appearance:none;appearance:none;cursor:pointer}
 .aud-stage .aud-close::after{content:"";width:.72em;height:.72em;flex:0 0 auto;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M1 1l8 8M9 1l-8 8'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M1 1l8 8M9 1l-8 8'/%3E%3C/svg%3E") center/contain no-repeat}
 .aud-stage .aud-close:hover{opacity:1}
 @media screen and (max-width:767px){.aud-stage .aud-close{top:16px;right:16px}}
+
+/* ==========================================================
+   STAT BAR (V2 Stat Bar, Home variant): full-width white bar, no outer padding at any width.
+   The padding comes from combo classes (.section-container.py-0 / .py-0.bg-white.fade-section:
+   72px, 48px at 1280+, 24px on tablet) and Webflow variant styles can't outrank combos, so it's
+   set here, scoped to the Home variant only (other stat bars keep theirs). Inner padding stays in
+   Webflow on .stats-track (64px, sides on the 1920 grid).
+   ========================================================== */
+.section-container.py-0.bg-white.fade-section.w-variant-1a2407f9-76b4-2d7e-dda5-112388b828ff{padding:0}

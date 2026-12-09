@@ -125,26 +125,58 @@ function initFadeSystem() {
    LOGO CAROUSEL (TRUE INFINITE)
 ========================================= */
 function initLogoCarousel() {
-  const track = document.querySelector('.logo-track');
-  if (!track) return;
+  // Copies the logo set until one "unit" is at least as wide as the strip, then runs two units so the
+  // loop never shows a gap, on any screen width. The loop distance is measured from the logos' real
+  // positions, so the gap between logos (.logo-track--tight) is included. Copies are hidden from screen readers.
+  document.querySelectorAll('.logo-track').forEach(function (track) {
+    if (track.dataset.logoLoop) return;
+    track.dataset.logoLoop = '1';
+    var base = Array.prototype.slice.call(track.children);
+    var n = base.length;
+    if (!n) return;
 
-  track.innerHTML += track.innerHTML;
+    function addSet() {
+      base.forEach(function (el) {
+        var c = el.cloneNode(true);
+        c.setAttribute('aria-hidden', 'true');
+        if (c.tagName === 'IMG') c.alt = '';
+        c.querySelectorAll('img').forEach(function (i) { i.alt = ''; });
+        track.appendChild(c);
+      });
+    }
+    function at(i) { return track.children[i].offsetLeft - track.children[0].offsetLeft; }
 
-  let pos = 0;
-  const speed = 0.3;
-
-  function animate() {
-    pos += speed;
-
-    if (pos >= track.scrollWidth / 2) {
-      pos = 0;
+    addSet();
+    var k = 1;
+    function fill() {
+      var set = at(n);
+      if (set <= 0) return;
+      var view = (track.parentElement || track).clientWidth;
+      k = Math.max(1, Math.ceil(view / set));
+      while (track.children.length < 2 * k * n) addSet();
     }
 
-    track.style.transform = `translateX(${-pos}px)`;
-    requestAnimationFrame(animate);
-  }
+    var pos = 0;
+    var speed = 0.3;
+    function animate() {
+      var unit = at(n * k);
+      pos += speed;
+      if (unit > 0 && pos >= unit) pos -= unit;
+      track.style.transform = 'translateX(' + (-pos) + 'px)';
+      requestAnimationFrame(animate);
+    }
 
-  animate();
+    fill();
+    if (document.readyState !== 'complete') window.addEventListener('load', fill);
+    window.addEventListener('resize', fill);
+    // lazy logos can load after the page: re-measure as each one arrives
+    base.forEach(function (el) {
+      (el.tagName === 'IMG' ? [el] : Array.prototype.slice.call(el.querySelectorAll('img'))).forEach(function (img) {
+        if (!img.complete) img.addEventListener('load', fill);
+      });
+    });
+    requestAnimationFrame(animate);
+  });
 }
 
 
