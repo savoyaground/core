@@ -42,7 +42,8 @@
 
     function off(i) { var d = ((i - cur) % n + n) % n; if (d >= n / 2) d -= n; return d; }
     function layout(drag) {
-      var w = window.innerWidth, step = w < 768 ? 128 : w < 992 ? 190 : 255;
+      // desktop spacing follows the device width (Webflow sizes .exp-phone per breakpoint: 282 / 320 @1440 / 380 @1920)
+      var w = window.innerWidth, step = w < 768 ? 128 : w < 992 ? 190 : Math.round((phones[0].offsetWidth || 282) * 0.905);
       phones.forEach(function (p, i) {
         var d = off(i), a = Math.abs(d), x = d * step + (drag || 0);
         var sc = a === 0 ? 1 : a === 1 ? .84 : a === 2 ? .7 : .6;
