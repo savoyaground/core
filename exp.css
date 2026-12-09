@@ -4,7 +4,7 @@
    Designer can't: transitions, hover / focus states, the gradient ring on cards,
    the dots exp.js builds, the drag cursor and the scroll entrance.
    exp.js adds: .exp-stage.is-dragging, .exp-phone.is-active, .exp-dot(.is-active),
-   .exp-stage.is-pre / .is-in (entrance).
+   .exp-stage.is-pre / .is-in and .exp-cards.is-pre / .is-in (entrance).
    ========================================================== */
 .exp-phone{transition:transform .8s cubic-bezier(.22,1,.36,1),opacity .6s ease,filter .6s ease;will-change:transform;-webkit-user-drag:none}
 .exp-phone.is-active{cursor:default}
@@ -37,6 +37,10 @@
 .exp-stage.is-in .exp-phone-img{transition:opacity 1s cubic-bezier(.22,1,.36,1),transform 1.1s cubic-bezier(.22,1,.36,1),filter 1s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--exp-i,0) * 140ms)}
 .exp-stage.is-in .exp-glow{transition:opacity 1.2s ease .2s}
 
+/* capability cards: after the devices (last one starts at 560ms), each card fades, sharpens and rises, 140ms apart */
+.exp-cards.is-pre .exp-card{opacity:0;transform:translateY(32px);filter:blur(10px)}
+.exp-cards.is-in .exp-card{transition:opacity .9s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1),filter .9s cubic-bezier(.22,1,.36,1);transition-delay:calc(1000ms + var(--exp-c,0) * 140ms)}
+
 @media (prefers-reduced-motion:reduce){
-  .exp-phone,.exp-dot,.exp-card,.exp-store,.exp-stage.is-in .exp-phone-img{transition:none}
+  .exp-phone,.exp-dot,.exp-card,.exp-store,.exp-stage.is-in .exp-phone-img,.exp-cards.is-in .exp-card{transition:none}
 }

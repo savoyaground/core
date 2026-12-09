@@ -94,11 +94,22 @@
     function begin() { started = true; restart(); }
     if (reduce || !('IntersectionObserver' in window)) { begin(); return; }
     stage.classList.add('is-pre');
+    // capability cards follow the devices: fade, sharpen and rise one by one (exp.css: .exp-cards.is-pre / .is-in)
+    var cardsWrap = section.querySelector('.exp-cards');
+    var cards = cardsWrap ? [].slice.call(cardsWrap.querySelectorAll('.exp-card')) : [];
+    if (cardsWrap) { cardsWrap.classList.add('is-pre'); cards.forEach(function (c, i) { c.style.setProperty('--exp-c', i); }); }
     phones.forEach(function (p, i) { var d = off(i); p.style.setProperty('--exp-i', Math.abs(d) > 2 ? 0 : d + 2); });
     var io = new IntersectionObserver(function (es) {
       if (!es[0].isIntersecting) return;
       io.disconnect();
       stage.classList.add('is-in'); void stage.offsetWidth; stage.classList.remove('is-pre');
+      if (cardsWrap) {
+        cardsWrap.classList.add('is-in'); void cardsWrap.offsetWidth; cardsWrap.classList.remove('is-pre');
+        setTimeout(function () {
+          cardsWrap.classList.remove('is-in');
+          cards.forEach(function (c) { c.style.removeProperty('--exp-c'); });
+        }, 1000 + cards.length * 140 + 1000);
+      }
       setTimeout(function () {
         stage.classList.remove('is-in');
         phones.forEach(function (p) { p.style.removeProperty('--exp-i'); });
