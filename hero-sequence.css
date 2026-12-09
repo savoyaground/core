@@ -30,3 +30,12 @@
 @media (prefers-reduced-motion:reduce){
   .w-mod-js .v2-hero-parallax .hero-badge{opacity:1;transform:none;transition:none}
 }
+
+/* Booking widget anchor (Home hero with Toggle: Booking Widget on). The hero must be the positioning
+   parent so .hero-booking's bottom (clamp in Webflow) measures from the hero, not the window.
+   Webflow sets .v2-hero-parallax.fade-section to position:static at 1280+ (the base class is fixed there
+   for the ICP parallax heroes), and variant styles can't outrank that combo, so it's set here.
+   Scoped with :has(> .hero-booking) so no other hero changes. */
+@media (min-width:992px){
+  .v2-hero-parallax:has(> .hero-booking){position:relative}
+}
