@@ -59,10 +59,14 @@
    Component: Booking Widget (Hero Parallax, Toggle: Booking Widget). Tabs switch the fields; every
    change writes trip_type, pickup, dropoff, date, time, hours, flight onto the Book Now link.
    site.js then adds UTM / gclid / HubSpot ids and opens core.savoya.net.
+   Prototype hook: a page with <meta name="savoya-booking-target" content="/retail-prototype">
+   sends Book Now there instead (same params). Pages without the meta are unchanged.
    ========================================================== */
 
 (function () {
   var KEYS = ['trip_type', 'pickup', 'dropoff', 'date', 'time', 'hours', 'flight'];
+  var TARGET_META = document.querySelector('meta[name="savoya-booking-target"]');
+  var TARGET = TARGET_META && TARGET_META.getAttribute('content');
   var A = ' width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
   var ICON = {
     pin: '<svg' + A + '><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
@@ -88,6 +92,7 @@
       if (!link) return;
       try {
         var url = new URL(link.href);
+        if (TARGET) { var tg = new URL(TARGET, location.href); url = new URL(tg.origin + tg.pathname + url.search); }
         KEYS.forEach(function (k) { url.searchParams.delete(k); });
         url.searchParams.set('trip_type', w.dataset.tripType);
         w.querySelectorAll('.bw-input').forEach(function (i) {

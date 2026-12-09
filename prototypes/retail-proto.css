@@ -1,0 +1,58 @@
+/* ==================================================
+   RETAIL BOOKING PROTOTYPE  (staging page /retail-prototype, noindex)
+   Emulates core.savoya.net "New Reservation" with the trip details the Home hero
+   booking widget sends (trip_type, pickup, dropoff, flight, hours, date, time).
+   Pairs with retail-proto.js, which renders into [data-retail-proto].
+================================================== */
+.rp{--ink:#2c2d30;--muted:#6b7280;--line:#e5e7eb;--app:#fcfcfc;--brown:#5b5047;--peach:#eed6bd;--copper:#C56129;
+  min-height:100vh;background:var(--app);color:var(--ink);font:15px/1.5 "Inter Variable",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.rp *{box-sizing:border-box;min-width:0}
+.rp-tag{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px max(2.5vw,16px);background:#0c0c0c;color:#cfcac4;font-size:12.5px}
+.rp-tag b{color:#fff;font-weight:600}
+.rp-tag code{overflow-wrap:anywhere;color:#f5ad59;font:11.5px/1.4 ui-monospace,Menlo,monospace}
+.rp-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:18px max(2.5vw,16px);background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.rp-head h1{flex:1;margin:0;font-size:24px;line-height:1.2;font-weight:600;color:var(--ink)}
+.rp-btn{display:inline-block;min-height:36px;padding:8px 14px;border:0;border-radius:6px;background:var(--brown);color:#f9fafb;font-size:13px;font-weight:500;text-decoration:none;cursor:pointer}
+.rp-btn.is-ghost{background:#fff;border:1px solid var(--line);color:#9ca3af}
+.rp-body{max-width:1240px;margin:0 auto;padding:18px max(2.5vw,16px) 64px}
+.rp-login{margin:0 0 14px;font-size:14px;font-weight:500}.rp-login a{color:var(--copper)}
+.rp-carried{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:16px;padding:12px 16px;border:1px solid #f1dcc6;border-radius:8px;background:#fdf6ef;font-size:14px}
+.rp-carried a{margin-left:auto;color:var(--copper);font-weight:500}
+.rp-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+.rp-form{padding:clamp(14px,3vw,36px);border:1px solid var(--line);border-radius:8px;background:var(--app)}
+.rp-sec{margin-bottom:18px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.rp-sech{display:flex;align-items:center;gap:12px;padding:18px 20px 6px}
+.rp-ic{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:8px}
+.rp-sech h2{flex:1;margin:0;font-size:19px;line-height:1.3;font-weight:600;color:var(--ink)}
+.rp-secb{padding:4px 20px 20px}
+.rp-lbl{margin:14px 0 2px;font-size:13px;font-weight:600}
+.rp-sub{margin:0 0 8px;font-size:11.5px;color:var(--muted)}
+.rp-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.rp-opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:12px;line-height:1.3;color:var(--muted)}
+.rp-opt b{display:block;color:var(--ink);font-weight:600}
+.rp-opt i{flex:none;width:12px;height:12px;margin-top:2px;border:1px solid #9ca3af;border-radius:50%}
+.rp-opt.is-on{border-color:#d7a679;background:var(--peach)}
+.rp-opt.is-on i{border:4px solid var(--brown)}
+.rp-in{position:relative;display:block;width:100%;min-height:40px;margin-top:8px;padding:9px 120px 9px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:14px;color:#9ca3af}
+.rp-in.is-set{color:var(--ink)}
+.rp-in.is-f{color:var(--ink);border-color:#e3b98f;background:#fffaf4}
+.rp-in.is-f::after{content:"From savoya.com";position:absolute;right:8px;top:50%;transform:translateY(-50%);padding:2px 7px;border-radius:99px;background:#f6e2cc;color:#8a4a1e;font-size:10.5px;font-weight:600}
+.rp-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rp-note{min-height:64px}
+.rp-warn{margin-top:10px;padding:10px 12px;border-radius:6px;background:#fbd9b3;color:#9a3d0e;font-size:12px}
+.rp-radio{display:flex;gap:28px;margin-top:6px;font-size:13px}
+.rp-radio span::before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px;border:1px solid #9ca3af;border-radius:50%}
+.rp-radio .is-on::before{border:4px solid var(--brown)}
+.rp-stop{display:block;margin:-4px auto 14px;padding:6px 12px;border:1px solid #b49a83;border-radius:6px;background:#fff;font-size:12px}
+.rp-next{display:flex;justify-content:flex-end}
+.rp-sum{position:sticky;top:24px;padding:18px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.rp-sum h2{margin:0 0 12px;font-size:18px;line-height:1.3;font-weight:500;color:#111827}
+.rp-sum dl{margin:0}
+.rp-it{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:10px 0;border-top:1px solid #f0f0f0;font-size:13px}
+.rp-it dt{color:var(--muted)}.rp-it dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.rp-k{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid #f0f0f0;font-size:13px;font-weight:600}
+.rp-k span{color:#c0c0c0;font-weight:400}
+.rp-sum .rp-btn{width:100%;margin-top:12px;text-align:center}
+.rp-empty{padding:12px 0;color:var(--muted);font-size:13px}
+@media (max-width:900px){.rp-grid{grid-template-columns:minmax(0,1fr)}.rp-sum{position:static;order:-1}}
+@media (max-width:520px){.rp-row{grid-template-columns:minmax(0,1fr)}.rp-head .is-ghost{display:none}.rp-in{padding-right:12px}.rp-in.is-f::after{position:static;display:inline-block;margin-left:8px;transform:none}}

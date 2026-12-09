@@ -1,10 +1,10 @@
 /* ==========================================================
    HERO SEQUENCE (component: Hero Parallax, Home variant) · pairs with hero-sequence.js
-   1. Status notifications come in (existing card fade + character fade).
+   1. Status notifications come in one by one, top card first: rise, fade, un-blur (.is-in, 240ms apart).
    2. They hold, then leave one by one, bottom card first: slide up, fade, blur.
    3. Then the Hero AI Glare light sweep (animation.css, .hero-ai-glare) crosses the
       photo, with the glint on the headline's highlighted word.
-   hero-sequence.js adds .hero-status-row.is-gone and .v2-hero-parallax.is-glare-go.
+   hero-sequence.js adds .hero-status-row.is-in / .is-gone and .v2-hero-parallax.is-glare-go.
    Load after animation.css.
    ========================================================== */
 
@@ -14,8 +14,13 @@
 .v2-hero-parallax.is-sequenced.is-glare-go .hero-ai-glare{animation-delay:.15s!important}
 .v2-hero-parallax.is-sequenced.is-glare-go .highlight-last-word{animation-delay:.75s!important}
 
-/* notification exit: reverse of the entrance, rising up and away */
+/* notification entrance: each card waits hidden until hero-sequence.js adds .is-in */
 .hero-status-row{transition:opacity .6s cubic-bezier(.4,0,.2,1),transform .7s cubic-bezier(.4,0,.2,1),filter .6s ease}
+.v2-hero-parallax.is-sequenced .hero-status-row:not(.is-in){opacity:0;transform:translateY(16px);filter:blur(8px)}
+.v2-hero-parallax.is-sequenced .hero-status-row.is-in{transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.22,1,.36,1),filter .7s ease}
+
+/* notification exit: reverse of the entrance, rising up and away */
+.v2-hero-parallax .hero-status-row.is-gone{transition:opacity .6s cubic-bezier(.4,0,.2,1),transform .7s cubic-bezier(.4,0,.2,1),filter .6s ease}
 .hero-status-row.is-gone{opacity:0!important;transform:translateY(-20px);filter:blur(8px);pointer-events:none}
 
 @media (prefers-reduced-motion:reduce){
