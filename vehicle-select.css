@@ -67,12 +67,12 @@
 .vs-info { display: contents; }
 .vs-info > * { transition: opacity .3s ease; }
 .vs-info > .is-out { opacity: 0; }
-.vs-copy { position: absolute; z-index: 400; top: 28px; left: var(--vs-gut); width: min(520px, 38%); pointer-events: none; }
+.vs-copy { position: absolute; z-index: 400; top: 28px; left: var(--vs-gut); width: min(700px, 50%); pointer-events: none; }
 .vs-ov { display: flex; align-items: baseline; gap: 12px; }
 .vs .vs-ov .v2-overline { margin: 0; font-size: 16px; line-height: 28px; }
 .vs-count { font: 500 16px/28px Inter, sans-serif; letter-spacing: .72px; color: var(--vs-muted); font-variant-numeric: tabular-nums; }
 .vs-name { margin: 4px 0 0; font: 600 44px/50px "Inter Tight", sans-serif; letter-spacing: -.88px; color: var(--vs-ink); }
-.vs-desc { margin: 12px 0 0; max-width: 560px; font: 400 18px/28px Inter, sans-serif; color: var(--vs-body); }
+.vs-desc { margin: 12px 0 0; max-width: 680px; font: 400 18px/28px Inter, sans-serif; color: var(--vs-body); }
 .vs-stats { grid-column: 1; width: 100%; max-width: 380px; }
 .vs-stat { display: grid; grid-template-columns: 96px minmax(0,1fr) auto; gap: 12px; align-items: center; margin: 16px 0 0; }
 .vs-stat:first-child { margin-top: 0; }
@@ -175,7 +175,7 @@
 @media (max-width: 1360px) { .vs-dock { grid-template-columns: minmax(0,1fr) auto; } .vs-roster { grid-column: 1 / -1; grid-row: 2; justify-self: center; } .vs-ctas { grid-column: 2; grid-row: 1; } }
 /* tablet and small laptops (761-1280): stats become badges under the copy; roster sits left in one row */
 @media (min-width: 761px) and (max-width: 1280px) {
-  .vs-copy { width: min(480px, 46%); }
+  .vs-copy { width: min(680px, 54%); }
   .vs-badges { display: flex; }
   .vs-stats { display: none; }
   .vs-dock { grid-template-columns: minmax(0,1fr) auto; }
