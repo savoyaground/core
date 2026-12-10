@@ -153,7 +153,7 @@
       }
       var geom = function (slot) { var v = cfg(); return slot === 'hidden' ? v.far : (v[slot] || v.far); };
       var sizeK = function (f) { return Math.pow(f.L / 5.2, .3); };
-      var tabK = function () { return innerWidth > 760 && innerWidth <= 1180 ? .8925 : 1; }; // tablet: vehicles a little smaller
+      var tabK = function () { return innerWidth > 760 && innerWidth <= 1280 ? .8925 : 1; }; // tablet: vehicles a little smaller
       function apply(c) {
         var v = cfg(), st = c.st;
         // selected vehicle keeps at least 8.33% clear on both sides
