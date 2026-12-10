@@ -1,17 +1,21 @@
 /* SERVICES · FULL-IMAGE TABS (svc2-*)
    Webflow component: V2 Services Tabs (28d53bf9-42ab-1590-b22a-3597244c5376), Home V2 + V3.
    Design: Home Services canvas, variant E. Breakpoints: 1199 / 991 / 767. */
-.svc2-section{background:#fff;color:#141313;font-family:Inter,sans-serif}
-.svc2-head{max-width:1920px;margin:0 auto;box-sizing:border-box;padding:96px 3.33% 64px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 32px;align-items:end}
+.svc2-section{background:#141313;color:#FFFCF8;font-family:Inter,sans-serif}
+/* header sits on the photo, top left: heading and paragraph stacked in 6 of 12 columns */
+.svc2-head{position:relative;z-index:1;width:100%;max-width:1920px;margin:0 auto auto;box-sizing:border-box;padding:96px 3.33% 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 32px;align-items:start}
+.svc2-head>*{grid-column:1}
 .svc2-head-title{display:flex;flex-direction:column;gap:8px}
 .svc2-head h6,.svc2-head h2,.svc2-head p{margin:0}
+.svc2-head h2{color:#FFFCF8}
+.svc2-head p{color:rgba(255,252,248,.85)}
 
 /* stage: photo fills it, content sits at the bottom in normal flow */
-.svc2-stage{position:relative;height:880px;overflow:hidden;background:#141313;color:#FFFCF8;display:flex;flex-direction:column;justify-content:flex-end}
+.svc2-stage{position:relative;height:960px;overflow:hidden;background:#141313;color:#FFFCF8;display:flex;flex-direction:column;justify-content:flex-end}
 .svc2-media{position:absolute;inset:0}
 .svc2-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .9s ease,transform 0s linear 1s}
 .svc2-photo.svc2-active{opacity:1;transform:scale(1);transition:opacity .9s ease,transform 7s ease-out}
-.svc2-scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,19,19,.55) 0%,rgba(20,19,19,0) 55%),linear-gradient(0deg,rgba(20,19,19,.92) 0%,rgba(20,19,19,.45) 38%,rgba(20,19,19,0) 66%)}
+.svc2-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,19,19,.7) 0%,rgba(20,19,19,0) 34%),linear-gradient(90deg,rgba(20,19,19,.55) 0%,rgba(20,19,19,0) 55%),linear-gradient(0deg,rgba(20,19,19,.92) 0%,rgba(20,19,19,.45) 38%,rgba(20,19,19,0) 66%)}
 .svc2-content{position:relative;box-sizing:border-box;width:100%;max-width:1920px;margin:0 auto;padding:0 3.33% 40px;display:flex;flex-direction:column;gap:40px}
 
 .svc2-detail{max-width:620px;display:flex;flex-direction:column;gap:28px}
@@ -27,7 +31,7 @@
 
 /* tab bar */
 .svc2-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:8px;background:rgba(20,19,19,.42);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,252,248,.14);border-radius:4px}
-.svc2-tab{display:flex;align-items:center;gap:12px;min-width:0;min-height:64px;box-sizing:border-box;padding:4px 10px 4px 4px;border:0;border-radius:4px;background:transparent;color:#FFFCF8;text-align:left;cursor:pointer;font:inherit;transition:background-color .3s ease}
+.svc2-tab{display:flex;align-items:center;gap:12px;min-width:0;min-height:64px;box-sizing:border-box;padding:4px 10px 4px 4px;border:0;border-radius:4px;background:transparent;color:#FFFCF8;text-align:left;text-decoration:none;cursor:pointer;font:inherit;transition:background-color .3s ease}
 .svc2-tab.svc2-active{background:rgba(255,252,248,.14)}
 .svc2-thumb{display:block;width:84px;height:56px;flex:none;overflow:hidden;border-radius:4px}
 .svc2-thumb img{display:block;width:100%;height:100%;object-fit:cover;opacity:.6;transition:opacity .4s ease,transform .5s ease}
@@ -47,24 +51,24 @@
 /* tablet: tab bar in 3 x 2 */
 @media (max-width:1199px){
   .svc2-head{padding-left:3.33%;padding-right:3.33%}
-  .svc2-stage{height:780px}
-  .svc2-scrim{background:linear-gradient(90deg,rgba(20,19,19,.5) 0%,rgba(20,19,19,0) 60%),linear-gradient(0deg,rgba(20,19,19,.94) 0%,rgba(20,19,19,.6) 45%,rgba(20,19,19,0) 78%)}
+  .svc2-stage{height:900px}
+  .svc2-scrim{background:linear-gradient(180deg,rgba(20,19,19,.75) 0%,rgba(20,19,19,0) 38%),linear-gradient(90deg,rgba(20,19,19,.5) 0%,rgba(20,19,19,0) 60%),linear-gradient(0deg,rgba(20,19,19,.94) 0%,rgba(20,19,19,.6) 45%,rgba(20,19,19,0) 78%)}
   .svc2-content{padding:0 3.33% 32px;gap:32px}
   .svc2-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
   .svc2-title{font-size:40px}
 }
 @media (max-width:991px){
-  .svc2-head{grid-template-columns:minmax(0,1fr);padding:80px 24px 48px}
+  .svc2-head{grid-template-columns:minmax(0,1fr);padding:80px 24px 0}
   .svc2-content{padding-left:24px;padding-right:24px}
 }
 
 /* mobile: photo on top, swipeable tab strip */
 @media (max-width:767px){
-  .svc2-head{padding:64px 16px 40px}
+  .svc2-head{padding:56px 16px 0}
   .svc2-stage{height:auto;min-height:0}
-  .svc2-media{bottom:auto;height:420px}
-  .svc2-scrim{background:linear-gradient(0deg,#141313 0%,#141313 6%,rgba(20,19,19,.6) 40%,rgba(20,19,19,0) 72%)}
-  .svc2-content{padding:300px 0 24px;gap:24px}
+  .svc2-media{bottom:auto;height:640px}
+  .svc2-scrim{background:linear-gradient(180deg,rgba(20,19,19,.8) 0%,rgba(20,19,19,.2) 45%,rgba(20,19,19,0) 60%),linear-gradient(0deg,#141313 0%,#141313 6%,rgba(20,19,19,.6) 40%,rgba(20,19,19,0) 72%)}
+  .svc2-content{padding:200px 0 24px;gap:24px}
   .svc2-detail{padding:0 16px;max-width:none}
   .svc2-title{font-size:32px}
   .svc2-body{font-size:16px}
