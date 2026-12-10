@@ -63,7 +63,7 @@
 .vs-tabs.is-dragging .vs-tab.is-over { color: #fff; }
 
 /* ---- dock: copy, specs, roster, CTA ---- */
-.vs-dock { flex: none; padding: 0 var(--vs-gut) 24px; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 16px 32px; }
+.vs-dock { flex: none; padding: 48px var(--vs-gut) 24px; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 16px 32px; }
 .vs-info { display: contents; }
 .vs-info > * { transition: opacity .3s ease; }
 .vs-info > .is-out { opacity: 0; }
