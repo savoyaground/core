@@ -81,3 +81,23 @@
 @media (prefers-reduced-motion:reduce){
   .svc2-photo,.svc2-photo.svc2-active,.svc2-panel,.svc2-thumb img{transition:none;transform:none}
 }
+
+/* ---- Round 2 (Dec 10): service tabs as larger cards, easier to notice ---- */
+.svc2-tabs{gap:12px;padding:0;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;border-radius:0}
+.svc2-tab{flex-direction:column;align-items:stretch;gap:10px;min-height:0;padding:8px 8px 12px;border:1px solid rgba(255,252,248,.16);border-radius:8px;background:rgba(20,19,19,.45);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 12px 32px rgba(0,0,0,.28);transition:background-color .3s ease,border-color .3s ease,transform .3s ease}
+.svc2-tab:hover{border-color:rgba(255,252,248,.32);transform:translateY(-2px)}
+.svc2-tab.svc2-active{background:rgba(255,252,248,.14);border-color:rgba(245,173,89,.7)}
+.svc2-thumb{width:100%;height:auto;aspect-ratio:3/2;border-radius:4px}
+.svc2-tab-text{gap:4px;padding:0 4px}
+.svc2-num{font-size:12px}
+.svc2-name{font-size:16px;font-weight:500;line-height:1.25}
+@media (max-width:1199px){
+  .svc2-tabs{gap:8px}
+  .svc2-tab{flex-direction:row;align-items:center;gap:12px;padding:6px 12px 6px 6px}
+  .svc2-thumb{width:112px;flex:none}
+}
+@media (max-width:767px){
+  .svc2-tabs{gap:8px;padding:0 16px 8px}
+  .svc2-tab{flex:0 0 200px;flex-direction:column;align-items:stretch;gap:8px;padding:6px 6px 10px;box-shadow:none}
+  .svc2-thumb{width:100%}
+}
