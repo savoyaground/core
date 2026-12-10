@@ -1,0 +1,203 @@
+@import url("https://fonts.googleapis.com/css2?family=Silkscreen&display=swap");
+/* ==========================================================================
+   VEHICLE SELECT (component: V2 Fleet) · savoyaground/core/vehicle-select.css
+   Flat Profile (C): the picked vehicle sits front and centre, the next one
+   waits deep and small in the fade. Phones show one vehicle at a time.
+   Webflow holds the data (.vs-data > .vs-item: name, copy, flat photo, specs)
+   and the Button V2 CTA; vehicle-select.js builds the stage from it.
+   Uses site classes: .v2-overline.is-gradient, .tst-btn, .btn-v2.
+   ========================================================================== */
+
+.vs {
+  --vs-ink: #141313; --vs-body: #2C2C2C; --vs-muted: #6B6B6B; --vs-line: #C3C4D7;
+  --vs-hair: rgba(20, 19, 19, .12); --vs-copper: #C56129;
+  --vs-grad: linear-gradient(135deg, #C56129 0%, #F5AD59 100%);
+  position: relative; width: 100%; max-width: 1920px; margin: 0 auto;
+  background: #fff; color: var(--vs-ink);
+}
+.vs *, .vs *::before, .vs *::after { box-sizing: border-box; min-width: 0; }
+/* the data list is for editing in the Designer; the live page builds the stage from it */
+.vs[data-vs] > .vs-data { display: none !important; }
+.vs:not(.vs-ready) { height: 100vh; height: 100svh; min-height: 600px; }
+
+/* ---- stage ---- */
+.vs-stage { position: relative; width: 100%; height: 100vh; height: 100svh; min-height: 600px; overflow: hidden; display: flex; flex-direction: column; background: #fff; }
+.vs-view { position: relative; flex: 1 1 auto; min-height: 0; user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: grab; }
+.vs-view.is-drag { cursor: grabbing; }
+.vs-flat { position: absolute; inset: 0; } /* no stacking context: the lamp glow blends onto the white stage */
+.vs-car { position: absolute; left: 0; bottom: 0; transform-origin: 50% 100%; will-change: transform, opacity, filter, mask-image; cursor: pointer; }
+.vs-car img { display: block; width: 100%; height: auto; max-width: none; pointer-events: none; -webkit-user-drag: none; transition: opacity .5s ease; }
+.vs-car img:not(.is-ok) { opacity: 0; }
+.vs-shine { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 48%, transparent 60%) 0 0 / 300% 100% no-repeat;
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.vs-shine.is-run { animation: vs-shine 1.1s cubic-bezier(.3,.6,.2,1) 1; }
+.vs-car:not(.is-sel) .vs-shine { display: none; } /* shimmer only on the focused vehicle */
+@keyframes vs-shine { 0% { opacity: 1; background-position: 100% 0; } 100% { opacity: 1; background-position: 0 0; } }
+.vs-floor { position: absolute; left: 0; right: 0; height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--vs-hair) 20%, var(--vs-hair) 80%, transparent); }
+
+/* ---- HUD: class tabs + arrows ---- */
+.vs-hud { position: absolute; inset: 0; z-index: 400; pointer-events: none; }
+.vs-hud-top { position: absolute; left: max(4%, 16px); right: max(4%, 16px); top: 28px; display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.vs-nav { position: absolute; top: var(--vs-arrow-y, 50%); display: flex; flex-direction: column; align-items: center; gap: 10px; transform: translateY(-50%); pointer-events: auto; }
+.vs-nav.is-l { left: max(3%, 12px); } .vs-nav.is-r { right: max(3%, 12px); }
+.vs .vs-nav .tst-btn { background-color: rgba(255,255,255,.82); border-color: #666; color: var(--vs-ink); transition: border-color .2s ease, transform .18s ease, background-color .2s ease; }
+.vs .vs-nav .tst-btn:hover { border-color: var(--vs-ink); }
+.vs .vs-nav .tst-btn:active, .vs .vs-nav .tst-btn.is-hit { transform: scale(.94); }
+.vs .vs-nav .tst-btn:focus-visible { outline: 2px solid var(--vs-copper); outline-offset: 4px; }
+.vs-nav svg { width: 20px; height: 20px; }
+.vs-key { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border: 1px solid var(--vs-hair); border-radius: 4px; font: 500 12px/1 Inter, sans-serif; color: var(--vs-muted); }
+
+/* class tabs: same family as the hero booking widget tabs (.bw-tabs / .bw-tab / .bw-tab-slider) */
+.vs-tabs { position: relative; display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: #fff; box-shadow: 0 12px 32px rgba(0,0,0,.22); pointer-events: auto; touch-action: pan-y; }
+.vs-tab { position: relative; z-index: 1; display: block; height: 34px; margin: 0; padding: 10px 16px; border: 0; border-radius: 8px; background: none; font: 600 14px/14px Inter, sans-serif; color: #141313; cursor: pointer; white-space: nowrap; transition: color .3s, background-color .2s; }
+.vs-tab.is-active { color: #fff; }
+.vs-tab:focus-visible { outline: 2px solid var(--vs-copper); outline-offset: 2px; }
+.vs-pill { position: absolute; top: 4px; bottom: 4px; left: 4px; border-radius: 8px; background: #141313; transition: transform .45s cubic-bezier(.2,.75,.2,1), width .45s cubic-bezier(.2,.75,.2,1); }
+/* mouse-drag the pill / underline: it follows the pointer, then snaps to the nearest item */
+.vs-tab.is-active, .vs-rs[aria-selected="true"] { cursor: grab; }
+.vs .is-dragging, .vs .is-dragging * { cursor: grabbing !important; user-select: none; }
+.vs-tabs.is-dragging .vs-pill, .vs-roster.is-dragging .vs-rs-key { transition: none; }
+.vs-tabs.is-dragging .vs-tab.is-active:not(.is-over) { color: #141313; }
+.vs-tabs.is-dragging .vs-tab.is-over { color: #fff; }
+
+/* ---- dock: copy, specs, roster, CTA ---- */
+.vs-dock { flex: none; padding: 0 max(4%, 16px) 24px; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 16px 32px; }
+.vs-info { display: contents; }
+.vs-info > * { transition: opacity .3s ease; }
+.vs-info > .is-out { opacity: 0; }
+.vs-copy { position: absolute; z-index: 400; top: 28px; left: max(4%, 16px); width: min(520px, 38%); pointer-events: none; }
+.vs-ov { display: flex; align-items: baseline; gap: 12px; }
+.vs .vs-ov .v2-overline { margin: 0; font-size: 16px; line-height: 28px; }
+.vs-count { font: 500 16px/28px Inter, sans-serif; letter-spacing: .72px; color: var(--vs-muted); font-variant-numeric: tabular-nums; }
+.vs-name { margin: 4px 0 0; font: 600 44px/50px "Inter Tight", sans-serif; letter-spacing: -.88px; color: var(--vs-ink); }
+.vs-desc { margin: 12px 0 0; max-width: 560px; font: 400 18px/28px Inter, sans-serif; color: var(--vs-body); }
+.vs-stats { grid-column: 1; width: 100%; max-width: 380px; }
+.vs-stat { display: grid; grid-template-columns: 96px minmax(0,1fr) auto; gap: 12px; align-items: center; margin: 16px 0 0; }
+.vs-stat:first-child { margin-top: 0; }
+.vs-stat b { font: 500 14px/20px Inter, sans-serif; letter-spacing: .56px; text-transform: uppercase; color: var(--vs-muted); }
+.vs-stat .vs-v { font: 600 16px/24px "Inter Tight", sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--vs-ink); }
+.vs-line { position: relative; height: 2px; border-radius: 2px; background: var(--vs-hair); overflow: hidden; }
+.vs-line s { position: absolute; left: 0; top: 0; bottom: 0; width: var(--v); border-radius: 2px; background: var(--vs-grad); animation: vs-line 1.1s cubic-bezier(.65,0,.35,1) .15s both; }
+@keyframes vs-line { from { width: 0; } to { width: var(--v); } }
+.vs-badges { display: none; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.vs-badge { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border: 1px solid var(--vs-line); border-radius: 4px; background: #fff; font: 500 12px/18px "Inter Tight", sans-serif; letter-spacing: .72px; text-transform: uppercase; color: var(--vs-ink); white-space: nowrap; }
+.vs-badge svg { width: 16px; height: 16px; flex: none; }
+.vs-badge svg path { fill: var(--vs-copper); }
+.vs-ctas { grid-column: 3; grid-row: 1; justify-self: end; display: flex; }
+.vs-ctas .btn-v2 { overflow: hidden; transition: width .45s cubic-bezier(.65,0,.35,1); }
+.vs-cta-t { display: inline-block; white-space: pre; }
+.vs-cta-t i { display: inline-block; font-style: normal; transition: opacity .22s ease, filter .22s ease, transform .22s ease; }
+.vs-cta-t i.is-o { opacity: 0; filter: blur(3px); transform: translateY(3px); }
+
+/* roster: the Vehicles page selector (.vehicle-nav): no box, no dividers, one hairline and a sliding underline */
+.vs-roster { position: relative; grid-column: 2; grid-row: 1; margin: 0; max-width: 100%; display: flex; gap: 24px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid rgba(0,0,0,.06); }
+.vs-roster::-webkit-scrollbar { display: none; }
+.vs-rs { position: relative; z-index: 1; flex: none; display: grid; gap: 8px; justify-items: center; width: 132px; margin: 0; padding: 10px 8px 14px; border: 0; border-radius: 0; background: none; cursor: pointer; }
+.vs-rs::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: -1px; height: 1px; background: #141313; opacity: 0; transform: scaleX(.4); transition: opacity .3s ease, transform .35s cubic-bezier(.2,.75,.2,1); }
+.vs-rs:hover::after { opacity: .25; transform: scaleX(1); }
+.vs-rs[aria-selected="true"]::after { opacity: 0; }
+.vs-rs img { display: block; width: 100%; height: 40px; object-fit: contain; object-position: center bottom; opacity: .42; filter: saturate(0); transition: opacity .35s ease, filter .35s ease, transform .35s cubic-bezier(.2,.75,.2,1); }
+.vs-rs span.vs-rn { font: 500 13px/20px Inter, sans-serif; letter-spacing: .26px; color: var(--vs-muted); white-space: nowrap; transition: color .3s ease; }
+.vs-rs:hover img { opacity: .8; filter: none; transform: translateY(-2px); }
+.vs-rs:hover .vs-rn, .vs-rs[aria-selected="true"] .vs-rn { color: var(--vs-ink); }
+.vs-rs[aria-selected="true"] img { opacity: 1; filter: none; }
+.vs-rs:focus-visible { outline: 2px solid var(--vs-copper); outline-offset: -2px; }
+.vs-roster.is-dragging .vs-rs[aria-selected="true"]:not(.is-over) img { opacity: .42; filter: saturate(0); }
+.vs-roster.is-dragging .vs-rs[aria-selected="true"]:not(.is-over) .vs-rn { color: var(--vs-muted); }
+.vs-roster.is-dragging .vs-rs.is-over img { opacity: 1; filter: none; }
+.vs-roster.is-dragging .vs-rs.is-over .vs-rn { color: var(--vs-ink); }
+.vs-rs-key { position: absolute; left: 0; bottom: 0; width: 0; height: 2px; border-radius: 2px; pointer-events: none; background: #141313; transition: transform .45s cubic-bezier(.2,.75,.2,1), width .45s cubic-bezier(.2,.75,.2,1); }
+
+/* ---- preloaders: gradient ring while an image decodes ---- */
+.vs-ring { display: block; width: 44px; height: 44px; animation: vs-spin 1s linear infinite; }
+.vs-ring circle { fill: none; stroke-width: 3; stroke-linecap: round; }
+.vs-ring .vs-tr { stroke: var(--vs-hair); }
+.vs-ring .vs-ar { stroke: url(#vsRingGrad); stroke-dasharray: 40 200; animation: vs-dash 1.4s ease-in-out infinite; }
+@keyframes vs-spin { to { transform: rotate(360deg); } }
+@keyframes vs-dash { 0% { stroke-dasharray: 2 200; stroke-dashoffset: 0; } 50% { stroke-dasharray: 70 200; stroke-dashoffset: -20; } 100% { stroke-dasharray: 70 200; stroke-dashoffset: -118; } }
+.vs-load { position: absolute; left: 50%; top: 55%; z-index: 401; transform: translate(-50%,-50%); opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+.vs-view.is-loading .vs-load { opacity: 1; }
+.vs-rl { position: absolute; left: 50%; top: 28px; transform: translate(-50%,-50%); transition: opacity .3s ease; }
+.vs-rl .vs-ring { width: 22px; height: 22px; }
+.vs-rs.is-ok .vs-rl { opacity: 0; }
+.vs-rs:not(.is-ok) img { opacity: 0 !important; }
+
+/* ---- easter egg: hover the vehicle -> pixel tooltip + lamps switch on ---- */
+.vs-lights { position: absolute; left: 0; bottom: 0; z-index: 150; transform-origin: 50% 100%; aspect-ratio: var(--ar, 2); pointer-events: none; opacity: 0; transition: opacity .45s ease; }
+.vs-lights.is-lit { opacity: 1; }
+.vs-hl { position: absolute; width: var(--w); height: var(--h); transform: translate(-50%,-50%) rotate(var(--r, 0deg)); }
+.vs-hl i { position: absolute; left: 50%; top: 50%; border-radius: 50%; opacity: 0; transform: translate(-50%,-50%) scale(0); }
+/* headlight: cool blue Gaussian glow at 50% */
+.vs-hl .vs-core { width: calc(100% + var(--g) * 2.6); height: calc(100% + var(--g) * 2.2); mix-blend-mode: screen; filter: blur(calc(var(--g) * .55));
+  background: radial-gradient(closest-side, rgba(255,255,255,.5) 0 22%, rgba(232,244,255,.5) 34%, rgba(170,214,255,.4) 50%, rgba(120,185,255,.18) 68%, transparent 90%); }
+.vs-hl::after { content: ""; position: absolute; inset: 0; border-radius: 45%; background: #fff; filter: blur(calc(var(--g) * .12)); opacity: 0; transition: opacity .3s ease; }
+/* tail lights: same soft glow, in red */
+.vs-hl.is-tail .vs-core { width: calc(100% + var(--g) * 1.1); height: calc(100% + var(--g) * 1.1); filter: blur(calc(var(--g) * .3));
+  background: radial-gradient(closest-side, rgba(255,200,190,.95) 0 14%, rgba(255,80,60,.95) 34%, rgba(255,40,30,.5) 60%, transparent 88%); }
+.vs-hl.is-tail .vs-halo { width: calc(100% + var(--g) * 2.4); height: calc(100% + var(--g) * 2.4); background: radial-gradient(closest-side, rgba(255,60,40,.26), transparent 72%); filter: blur(calc(var(--g) * .5)); }
+.vs-hl.is-tail::after { background: #ff4a3a; filter: blur(calc(var(--g) * .1)); }
+.vs-lights.is-on .vs-hl::after { opacity: 1; transition-delay: .12s; }
+.vs-lights.is-on .vs-hl.is-tail::after { opacity: .9; }
+.vs-lights.is-on .vs-core { animation: vs-hl-on .9s cubic-bezier(.2,.8,.2,1) forwards; }
+.vs-lights.is-on .vs-halo { animation: vs-hl-on .9s cubic-bezier(.2,.8,.2,1) .08s forwards; }
+@keyframes vs-hl-on { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.2); } 12% { opacity: 1; transform: translate(-50%,-50%) scale(1.1); } 20% { opacity: .3; } 30% { opacity: 1; transform: translate(-50%,-50%) scale(.95); } 100% { opacity: 1; transform: translate(-50%,-50%) scale(1); } }
+
+.vs-tip { position: absolute; z-index: 402; left: 0; top: 0; width: 204px; padding: 10px 12px 11px; border-radius: 2px; background: #0B0B0C; color: #fff;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 12px 28px rgba(0,0,0,.28);
+  font: 400 8px/12px Silkscreen, ui-monospace, Menlo, monospace; letter-spacing: .32px; text-transform: uppercase; pointer-events: none;
+  opacity: 0; transform: translate(var(--tx, 0), var(--ty, 0)); transition: opacity .16s steps(3); }
+.vs-tip.is-show { opacity: 1; }
+.vs-tip::before, .vs-tip::after { content: ""; position: absolute; width: 5px; height: 5px; border: 1px solid #C56129; }
+.vs-tip::before { left: -1px; top: -1px; border-right: 0; border-bottom: 0; }
+.vs-tip::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; }
+.vs-tt-h { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 7px; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.vs-tt-h em { font-style: normal; color: #8E8B85; }
+.vs-tt-r { display: grid; grid-template-columns: 62px minmax(0,1fr) 30px; align-items: center; gap: 8px; }
+.vs-tt-r + .vs-tt-r { margin-top: 6px; }
+.vs-tt-r span { color: #8E8B85; }
+.vs-tt-r b { font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; }
+.vs-tt-g { position: relative; display: block; height: 1px; background: rgba(255,255,255,.18); }
+.vs-tt-g s { position: absolute; left: 0; top: -.5px; bottom: -.5px; width: 0; background: #fff; box-shadow: 0 0 6px rgba(255,255,255,.35); }
+.vs-cur { display: inline-block; width: 5px; height: 7px; margin-left: 3px; background: #C56129; vertical-align: -1px; animation: vs-blink 1s steps(1) infinite; }
+@keyframes vs-blink { 50% { opacity: 0; } }
+
+/* ---- intro: blocks fade in, staggered, when the section scrolls into view ---- */
+@keyframes vs-rv { from { opacity: 0; } to { opacity: 1; } }
+.vs:not(.vs-in) .vs-rv { opacity: 0; }
+.vs.vs-in:not(.vs-settled) .vs-rv { animation: vs-rv .7s ease both; animation-delay: var(--d, 0ms); }
+
+/* ---- breakpoints ---- */
+@media (min-width: 1361px) { .vs-roster { gap: 12px; } .vs-rs { width: 108px; padding: 8px 4px 12px; } .vs-rs img { height: 34px; } .vs-rl { top: 24px; } }
+@media (max-width: 1360px) { .vs-dock { grid-template-columns: minmax(0,1fr) auto; } .vs-roster { grid-column: 1 / -1; grid-row: 2; justify-self: center; } .vs-ctas { grid-column: 2; grid-row: 1; } }
+/* tablet: stats become badges under the copy; roster sits left in one row */
+@media (min-width: 761px) and (max-width: 1180px) {
+  .vs-copy { width: min(480px, 46%); }
+  .vs-badges { display: flex; }
+  .vs-stats { display: none; }
+  .vs-dock { grid-template-columns: minmax(0,1fr) auto; }
+  .vs-roster { grid-column: 1; grid-row: 1; justify-self: start; gap: 12px; }
+  .vs-rs { width: 99px; padding: 7px 4px 10px; gap: 4px; } .vs-rs img { height: 30px; } .vs-rs span.vs-rn { font-size: 11px; line-height: 14px; } .vs-rl { top: 20px; }
+  .vs-ctas { grid-column: 2; grid-row: 1; justify-self: end; }
+}
+@media (min-width: 761px) and (max-width: 900px) { .vs-copy { top: 116px; width: auto; right: max(4%, 16px); max-width: 620px; } }
+@media (max-width: 900px) { .vs-hud-top { flex-direction: column; gap: 12px; } .vs-name { font-size: 34px; line-height: 40px; } }
+@media (max-width: 767px) { .vs-hud-top .vs-tabs { display: flex; flex-wrap: nowrap; align-self: stretch; } .vs-hud-top .vs-tab { flex: 1 1 auto; padding-left: 8px; padding-right: 8px; text-align: center; } }
+/* phone: one vehicle at a time; copy, stats, thumbs edge to edge, full-width button */
+@media (max-width: 760px) {
+  .vs-stage, .vs:not(.vs-ready) { height: auto; min-height: 100vh; min-height: 100svh; }
+  .vs-view { flex: none; height: 58vh; height: 58svh; min-height: 380px; }
+  .vs-nav .vs-key { display: none; }
+  .vs-copy { position: static; width: auto; grid-column: 1 / -1; pointer-events: auto; }
+  .vs-dock { grid-template-columns: minmax(0,1fr); padding-top: 20px; }
+  .vs-stats, .vs-ctas { grid-column: 1; grid-row: auto; }
+  .vs-roster { grid-column: 1; grid-row: auto; order: 2; max-width: none; width: auto; gap: 4px; margin: 0 calc(-1 * max(4vw, 16px)); padding: 0 max(4vw, 16px); scroll-snap-type: x proximity; scroll-padding: 0 max(4vw, 16px); }
+  .vs-rs { width: 96px; padding: 8px 4px 10px; scroll-snap-align: start; } .vs-rs img { height: 30px; } .vs-rs span.vs-rn { font-size: 11px; }
+  .vs-ctas { justify-self: stretch; order: 3; }
+  .vs-ctas, .vs-ctas .btn-v2 { width: 100% !important; }
+  .vs-ctas .btn-v2 { min-height: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vs *, .vs *::before, .vs *::after { animation: none !important; transition: none !important; }
+  .vs-lights.is-on i { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+}
