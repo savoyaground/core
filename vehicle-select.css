@@ -12,17 +12,18 @@
   --vs-ink: #141313; --vs-body: #2C2C2C; --vs-muted: #6B6B6B; --vs-line: #C3C4D7;
   --vs-hair: rgba(20, 19, 19, .12); --vs-copper: #C56129;
   --vs-grad: linear-gradient(135deg, #C56129 0%, #F5AD59 100%);
+  --vs-gut: 3.33%; /* site gutter: 3.33% · 24px tablet · 16px phone */
   position: relative; width: 100%; max-width: 1920px; margin: 0 auto;
   background: #fff; color: var(--vs-ink);
 }
 .vs *, .vs *::before, .vs *::after { box-sizing: border-box; min-width: 0; }
 /* the data list is for editing in the Designer; the live page builds the stage from it */
 .vs[data-vs] > .vs-data { display: none !important; }
-.vs:not(.vs-ready) { height: 100vh; height: 100svh; min-height: 600px; }
+.vs:not(.vs-ready) { height: 80vh; height: 80svh; min-height: 560px; }
 
 /* ---- stage ---- */
-.vs-stage { position: relative; width: 100%; height: 100vh; height: 100svh; min-height: 600px; overflow: hidden; display: flex; flex-direction: column; background: #fff; }
-.vs-view { position: relative; flex: 1 1 auto; min-height: 0; user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: grab; }
+.vs-stage { position: relative; width: 100%; overflow: hidden; display: flex; flex-direction: column; background: #fff; }
+.vs-view { position: relative; flex: none; height: 64vh; height: 64svh; min-height: 420px; user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: grab; }
 .vs-view.is-drag { cursor: grabbing; }
 .vs-flat { position: absolute; inset: 0; } /* no stacking context: the lamp glow blends onto the white stage */
 .vs-car { position: absolute; left: 0; bottom: 0; transform-origin: 50% 100%; will-change: transform, opacity, filter, mask-image; cursor: pointer; }
@@ -38,7 +39,7 @@
 
 /* ---- HUD: class tabs + arrows ---- */
 .vs-hud { position: absolute; inset: 0; z-index: 400; pointer-events: none; }
-.vs-hud-top { position: absolute; left: max(4%, 16px); right: max(4%, 16px); top: 28px; display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.vs-hud-top { position: absolute; left: var(--vs-gut); right: var(--vs-gut); top: 28px; display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
 .vs-nav { position: absolute; top: var(--vs-arrow-y, 50%); display: flex; flex-direction: column; align-items: center; gap: 10px; transform: translateY(-50%); pointer-events: auto; }
 .vs-nav.is-l { left: max(3%, 12px); } .vs-nav.is-r { right: max(3%, 12px); }
 .vs .vs-nav .tst-btn { background-color: rgba(255,255,255,.82); border-color: #666; color: var(--vs-ink); transition: border-color .2s ease, transform .18s ease, background-color .2s ease; }
@@ -62,11 +63,11 @@
 .vs-tabs.is-dragging .vs-tab.is-over { color: #fff; }
 
 /* ---- dock: copy, specs, roster, CTA ---- */
-.vs-dock { flex: none; padding: 0 max(4%, 16px) 24px; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 16px 32px; }
+.vs-dock { flex: none; padding: 0 var(--vs-gut) 24px; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 16px 32px; }
 .vs-info { display: contents; }
 .vs-info > * { transition: opacity .3s ease; }
 .vs-info > .is-out { opacity: 0; }
-.vs-copy { position: absolute; z-index: 400; top: 28px; left: max(4%, 16px); width: min(520px, 38%); pointer-events: none; }
+.vs-copy { position: absolute; z-index: 400; top: 28px; left: var(--vs-gut); width: min(520px, 38%); pointer-events: none; }
 .vs-ov { display: flex; align-items: baseline; gap: 12px; }
 .vs .vs-ov .v2-overline { margin: 0; font-size: 16px; line-height: 28px; }
 .vs-count { font: 500 16px/28px Inter, sans-serif; letter-spacing: .72px; color: var(--vs-muted); font-variant-numeric: tabular-nums; }
@@ -168,6 +169,8 @@
 .vs.vs-in:not(.vs-settled) .vs-rv { animation: vs-rv .7s ease both; animation-delay: var(--d, 0ms); }
 
 /* ---- breakpoints ---- */
+@media (max-width: 991px) { .vs { --vs-gut: 24px; } }
+@media (max-width: 767px) { .vs { --vs-gut: 16px; } }
 @media (min-width: 1361px) { .vs-roster { gap: 12px; } .vs-rs { width: 108px; padding: 8px 4px 12px; } .vs-rs img { height: 34px; } .vs-rl { top: 24px; } }
 @media (max-width: 1360px) { .vs-dock { grid-template-columns: minmax(0,1fr) auto; } .vs-roster { grid-column: 1 / -1; grid-row: 2; justify-self: center; } .vs-ctas { grid-column: 2; grid-row: 1; } }
 /* tablet: stats become badges under the copy; roster sits left in one row */
@@ -180,18 +183,18 @@
   .vs-rs { width: 99px; padding: 7px 4px 10px; gap: 4px; } .vs-rs img { height: 30px; } .vs-rs span.vs-rn { font-size: 11px; line-height: 14px; } .vs-rl { top: 20px; }
   .vs-ctas { grid-column: 2; grid-row: 1; justify-self: end; }
 }
-@media (min-width: 761px) and (max-width: 900px) { .vs-copy { top: 116px; width: auto; right: max(4%, 16px); max-width: 620px; } }
+@media (min-width: 761px) and (max-width: 900px) { .vs-copy { top: 116px; width: auto; right: var(--vs-gut); max-width: 620px; } }
 @media (max-width: 900px) { .vs-hud-top { flex-direction: column; gap: 12px; } .vs-name { font-size: 34px; line-height: 40px; } }
 @media (max-width: 767px) { .vs-hud-top .vs-tabs { display: flex; flex-wrap: nowrap; align-self: stretch; } .vs-hud-top .vs-tab { flex: 1 1 auto; padding-left: 8px; padding-right: 8px; text-align: center; } }
 /* phone: one vehicle at a time; copy, stats, thumbs edge to edge, full-width button */
 @media (max-width: 760px) {
-  .vs-stage, .vs:not(.vs-ready) { height: auto; min-height: 100vh; min-height: 100svh; }
-  .vs-view { flex: none; height: 58vh; height: 58svh; min-height: 380px; }
+  .vs:not(.vs-ready) { height: auto; min-height: 100vh; min-height: 100svh; }
+  .vs-view { height: 46vh; height: 46svh; min-height: 300px; }
   .vs-nav .vs-key { display: none; }
   .vs-copy { position: static; width: auto; grid-column: 1 / -1; pointer-events: auto; }
   .vs-dock { grid-template-columns: minmax(0,1fr); padding-top: 20px; }
   .vs-stats, .vs-ctas { grid-column: 1; grid-row: auto; }
-  .vs-roster { grid-column: 1; grid-row: auto; order: 2; max-width: none; width: auto; gap: 4px; margin: 0 calc(-1 * max(4vw, 16px)); padding: 0 max(4vw, 16px); scroll-snap-type: x proximity; scroll-padding: 0 max(4vw, 16px); }
+  .vs-roster { grid-column: 1; grid-row: auto; order: 2; justify-self: stretch; max-width: none; width: auto; gap: 4px; margin: 0 calc(-1 * var(--vs-gut)); padding: 0 var(--vs-gut); scroll-snap-type: x proximity; scroll-padding: 0 var(--vs-gut); }
   .vs-rs { width: 96px; padding: 8px 4px 10px; scroll-snap-align: start; } .vs-rs img { height: 30px; } .vs-rs span.vs-rn { font-size: 11px; }
   .vs-ctas { justify-self: stretch; order: 3; }
   .vs-ctas, .vs-ctas .btn-v2 { width: 100% !important; }

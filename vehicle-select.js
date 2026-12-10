@@ -132,7 +132,7 @@
     root.classList.add('vs-ready');
 
     /* ---------- flat renderer ---------- */
-    var RES = 250, movedFar = false;
+    var RES = 250, movedFar = false, fitHook = null;
     var flat = (function () {
       var cars = [];
       FLEET.forEach(function (f, i) {
@@ -256,9 +256,15 @@
       function selRect() { var c = cars.filter(function (c) { return c.el.classList.contains('is-sel'); })[0]; return c && c.el.querySelector('.vs-body').getBoundingClientRect(); }
       cars.forEach(function (c) {
         var b = c.el.querySelector('.vs-body');
-        whenReady(b, function () { c.ar = b.naturalHeight / b.naturalWidth || .5; b.classList.add('is-ok'); loadState(); if (!c.anim) apply(c); });
+        whenReady(b, function () { c.ar = b.naturalHeight / b.naturalWidth || .5; b.classList.add('is-ok'); loadState(); if (!c.anim) apply(c); if (fitHook) fitHook(); });
       });
-      return { go: go, layout: layout, resize: resize, light: light, selRect: selRect, dragTo: dragTo, settle: settle,
+      /* tallest vehicle at full size (ignoring the height cap): the stage is sized to fit it, no taller */
+      function tallest() {
+        var v = cfg(), h = 0;
+        cars.forEach(function (c) { if (!c.ar) return; var w = Math.min(Math.min(W * v.base, v.max) * sizeK(c.f), 2 * (Math.min(v.sel.x, 1 - v.sel.x) - .0833) * W) * tabK(); h = Math.max(h, w * c.ar); });
+        return h;
+      }
+      return { go: go, layout: layout, resize: resize, light: light, selRect: selRect, dragTo: dragTo, settle: settle, tallest: tallest, floor: function () { return cfg().floor; },
         width: function () { return W; },
         arrowY: function () { var v = cfg(); var w = Math.min(Math.min(W * v.base, v.max), (H * (1 - v.floor) - RES) / .5) * tabK(); return W < 760 ? H - H * v.floor - w * hk[1] - 34 : H - H * v.floor - w * hk[0]; } };
     })();
@@ -430,11 +436,22 @@
     });
 
     /* ---------- go ---------- */
+    /* size the stage to its content: copy (or tabs) + the tallest vehicle + a little air, never taller than the screen.
+       Kills the empty band between the copy and the vehicle on tall screens. */
+    var dock = $('.vs-dock');
+    function fitView() {
+      var carH = flat.tallest(); if (!carH) return;
+      var need = (RES + carH + (PHONE() ? 24 : 40)) / (1 - flat.floor());
+      var avail = (window.innerHeight || 800) - (PHONE() ? 0 : dock.offsetHeight);
+      var h = Math.round(Math.max(PHONE() ? 300 : 420, Math.min(need, PHONE() ? need : avail)));
+      if (Math.abs(h - view.offsetHeight) > 2) { view.style.height = h + 'px'; }
+    }
+    fitHook = fitView;
     var lastVK = VK();
     var onResize = function () {
       flat.resize(); pill(); posArrows();
       var a = roster.querySelector('[aria-selected="true"]'); if (a) placeKey(a, rsKey);
-      updateReserve();
+      updateReserve(); fitView();
       if (VK() !== lastVK) { lastVK = VK(); flat.layout(); }
     };
     if (window.ResizeObserver) new ResizeObserver(onResize).observe(view); else addEventListener('resize', onResize);
