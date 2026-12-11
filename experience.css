@@ -466,3 +466,28 @@
 .xp[data-ver="5"]{--band:220px;min-height:800px}
 .xp[data-ver="5"] .xp-h2{font-size:28px}
 }
+
+/* ==========================================================================
+   V3 COLORS (Dec 11): V2 layout, non-AI dark palette from the "Savoya Experience · V3" prototype.
+   Charcoal ground, muted copper, cool greys; the progress bar keeps the brand gradient.
+   [data-xp] raises specificity so these win over the V2 rules above.
+   ========================================================================== */
+.xp[data-xp]{--copper:#966440;--copper-lt:#D5A57B;--grad:#966440;--black:#17191C;background:#17191C}
+.xp[data-xp] .xp-ov{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#D5A57B}
+.xp[data-xp] .xp-kicker,.xp[data-xp] .xp-count{color:#959AA2}
+.xp[data-xp] .xp-text{color:#C9CCD1}
+.xp[data-xp] .xp-dev{border-color:#3A3D42}
+.xp[data-xp] .xp-btn{border-width:1px;border-color:#4E5055}
+.xp[data-xp] .xp-btn:hover{border-color:#E0E2E6}
+.xp[data-xp] .xp-seg{color:#959AA2}
+.xp[data-xp] .xp-seg.xs-is-on{color:#FFFCF8}
+.xp[data-xp] .xp-seg i{background:#2E3034}
+.xp[data-xp] .xp-seg i b{background:linear-gradient(90deg,#C56129 0%,#F5AD59 100%)}
+.xp[data-xp] .xp-seg.xs-is-past i b{background:#666970}
+.xp[data-xp] .xp-win{box-shadow:0 0 0 1px #2E3034,0 24px 48px -24px rgba(0,0,0,.7)}
+.xp[data-xp] .xp-phone{box-shadow:0 0 0 2px #2E3034,0 24px 48px -24px rgba(0,0,0,.7)}
+.xp[data-xp] .xs-pill.xs-cu,.xp[data-xp] .xs-nt .xs-tag.xs-cu{background:#FAF5F0;color:#966440}
+.xp[data-xp] .xs-fld.xs-focus{box-shadow:0 0 0 3px rgba(150,100,64,.14)}
+.xp[data-xp] .xs-it-row.xs-now::before{box-shadow:0 0 0 5px rgba(150,100,64,.16)}
+.xp[data-xp] .xs-lock{background:#1D1E20}
+.xp[data-xp] .xs-toast{box-shadow:0 8px 20px rgba(0,0,0,.3)}
