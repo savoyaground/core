@@ -204,3 +204,25 @@
   .vs *, .vs *::before, .vs *::after { animation: none !important; transition: none !important; }
   .vs-lights.is-on i { opacity: 1; transform: translate(-50%,-50%) scale(1); }
 }
+
+/* Dec 14: vehicles never clip. The stage may spill past the 1920px box (the section clips sideways so the
+   page never scrolls), the arrows sit at the screen edges, and each vehicle multiplies onto the stage so a
+   white photo background disappears instead of covering the vehicle behind it. */
+.flt-section{overflow-x:clip}
+.vs-stage{overflow:visible}
+.vs-car{mix-blend-mode:multiply}
+.vs-nav.is-l{left:calc((100% - 100vw) / 2 + max(3vw, 12px))}
+.vs-nav.is-r{right:calc((100% - 100vw) / 2 + max(3vw, 12px))}
+
+/* Studio horizon (Dec 14): a soft grey wall and floor behind the vehicles, full screen width, with a light
+   pool behind the picked vehicle. The horizon (--vs-horizon, set by vehicle-select.js) sits just above the
+   wheels and fades out to the sides, top and bottom. */
+.vs-floor{display:none}
+.vs-view::before{content:"";position:absolute;top:0;bottom:0;left:calc((100% - 100vw) / 2);width:100vw;pointer-events:none;
+  background:
+    radial-gradient(ellipse 32% 46% at 43% calc(var(--vs-horizon, 70%) - 6%), rgba(255,255,255,.95), rgba(255,255,255,0) 72%),
+    linear-gradient(to bottom, #fff 0, #e2e0dc calc(var(--vs-horizon, 70%) - 1px), #d3d0ca calc(var(--vs-horizon, 70%) + 1px), #ebe9e5 calc(var(--vs-horizon, 70%) + 20%), #fff 100%);
+  -webkit-mask-image:linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent), linear-gradient(to bottom, transparent 4%, #000 30%, #000 80%, transparent);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent), linear-gradient(to bottom, transparent 4%, #000 30%, #000 80%, transparent);
+  mask-composite:intersect}

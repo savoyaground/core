@@ -38,9 +38,9 @@
       out:  { x: .28, y: 0, s: .94, b: 0, op: 0, g: 0, e0: 2, e1: 3 } }
   };
   /* lamp contours traced on each flat photo: [cx, cy, w, h, rotation] in % of the image box (keyed by data-id) */
-  var LIGHTS = { exec: [[6.8, 41, 5.5, 5.5, -8]], prem: [[6.5, 40.5, 6.5, 8, -10]], suv: [[6.2, 40.3, 6, 4.5], [5.5, 57.5, 1.8, 20]],
+  var LIGHTS = { exec: [[9, 54.3, 5.2, 5.3, -10]], prem: [[6.5, 40.5, 6.5, 8, -10]], suv: [[6.2, 40.3, 6, 4.5], [5.5, 57.5, 1.8, 20]],
     sprinter: [[8.8, 57.4, 6, 6, -14]], mini: [[5, 58, 2.8, 13]], coach: [[3.4, 63, 1.2, 4]] };
-  var TAILS = { exec: [[92, 32.5, 5.4, 7.5, -6]], prem: [[91.9, 29, 5.4, 5.5, -4]], suv: [[94.8, 20, 1.4, 20, -22], [96.9, 37, 2, 20]],
+  var TAILS = { exec: [[91.7, 48.4, 6.2, 5.2, 6]], prem: [[91.9, 29, 5.4, 5.5, -4]], suv: [[94.8, 20, 1.4, 20, -22], [96.9, 37, 2, 20]],
     sprinter: [[96.2, 56.6, 2.3, 21.6]], mini: [[97, 50.2, 2.1, 14.7]], coach: [[97.5, 48.6, 1.2, 11.4]] };
 
   var ICON_PAX = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/></svg>';
@@ -101,8 +101,8 @@
         '<div class="vs-flat"><div class="vs-floor"></div></div>' +
         '<div class="vs-hud">' +
           '<div class="vs-hud-top"><span></span><div class="vs-tabs vs-rv" style="--d:90ms" role="tablist" aria-label="Vehicle class"><span class="vs-pill" aria-hidden="true"></span></div></div>' +
-          '<div class="vs-nav is-l vs-rv" style="--d:200ms"><button class="tst-btn" data-dir="-1" type="button" aria-label="Previous vehicle">' + ARROW_L + '</button><span class="vs-key" aria-hidden="true">A</span></div>' +
-          '<div class="vs-nav is-r vs-rv" style="--d:200ms"><button class="tst-btn" data-dir="1" type="button" aria-label="Next vehicle">' + ARROW_R + '</button><span class="vs-key" aria-hidden="true">D</span></div>' +
+          '<div class="vs-nav is-l vs-rv" style="--d:200ms"><button class="tst-btn" data-dir="-1" type="button" aria-label="Previous vehicle">' + ARROW_L + '</button></div>' +
+          '<div class="vs-nav is-r vs-rv" style="--d:200ms"><button class="tst-btn" data-dir="1" type="button" aria-label="Next vehicle">' + ARROW_R + '</button></div>' +
         '</div>' +
         '<div class="vs-tip" role="tooltip"></div>' +
         '<div class="vs-load" aria-hidden="true">' + RING + '</div>' +
@@ -266,6 +266,7 @@
       }
       return { go: go, layout: layout, resize: resize, light: light, selRect: selRect, dragTo: dragTo, settle: settle, tallest: tallest, floor: function () { return cfg().floor; },
         width: function () { return W; },
+        horizon: function () { var v = cfg(); var w = Math.min(Math.min(W * v.base, v.max), (H * (1 - v.floor) - RES) / .5) * tabK(); return H - H * v.floor - w * hk[0]; },
         arrowY: function () { var v = cfg(); var w = Math.min(Math.min(W * v.base, v.max), (H * (1 - v.floor) - RES) / .5) * tabK(); return W < 760 ? H - H * v.floor - w * hk[1] - 34 : H - H * v.floor - w * hk[0]; } };
     })();
 
@@ -290,7 +291,7 @@
       var abs = getComputedStyle(d).position === 'absolute', r = abs ? d.offsetTop + d.offsetHeight + 28 : 110;
       if (Math.abs(r - RES) > 4) { RES = r; flat.layout(); posArrows(); }
     }
-    function posArrows() { view.style.setProperty('--vs-arrow-y', flat.arrowY() + 'px'); }
+    function posArrows() { view.style.setProperty('--vs-arrow-y', flat.arrowY() + 'px'); view.style.setProperty('--vs-horizon', flat.horizon() + 'px'); }
     var line = function (r) { return '<div class="vs-line" aria-hidden="true"><s style="--v:' + (r * 10) + '%"></s></div>'; };
     var bagsText = function (f, short) { return isNum(f.bags) ? 'Up to ' + f.bags + (short ? '' : ' bags') : esc(f.bags) + (short ? '' : ' luggage'); };
     var first = true;
