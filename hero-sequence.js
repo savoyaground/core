@@ -43,3 +43,26 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* Hero copy character fade (Dec 14): split the paragraph after the hero headline into characters
+   (hero-sequence.css fades them in after the headline). Words stay unbroken; screen readers get the plain text. */
+(function () {
+  function split(p) {
+    if (p.dataset.cf) return;
+    p.dataset.cf = '1';
+    var txt = p.textContent.replace(/\s+/g, ' ').trim(), i = 0;
+    p.textContent = '';
+    var sr = document.createElement('span'); sr.className = 'cf-sr'; sr.textContent = txt; p.appendChild(sr);
+    txt.split(' ').forEach(function (word, k) {
+      if (k) p.appendChild(document.createTextNode(' '));
+      var w = document.createElement('span'); w.className = 'cf-w'; w.setAttribute('aria-hidden', 'true');
+      Array.from(word).forEach(function (ch) {
+        var s = document.createElement('span'); s.className = 'cf'; s.style.setProperty('--i', i++); s.textContent = ch; w.appendChild(s);
+      });
+      p.appendChild(w);
+    });
+    p.classList.add('char-fade-host');
+  }
+  function init() { document.querySelectorAll('.v2-hero-parallax .heading-1-v2 ~ p').forEach(split); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

@@ -58,3 +58,14 @@
 @media (min-width:992px){
   .v2-hero-parallax:has(> .hero-booking){position:relative}
 }
+
+/* Hero copy character fade (Dec 14): hero-sequence.js wraps each character of the paragraph after the
+   .heading-1-v2 in .cf (words in nowrap .cf-w, a hidden plain copy for screen readers). The paragraph
+   itself shows; its characters fade in one by one once the headline's word fade plays, then the button. */
+.v2-hero-parallax .char-fade-host .cf-w{display:inline-block;white-space:nowrap}
+.v2-hero-parallax .char-fade-host .cf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.w-mod-js .v2-hero-parallax:has(.word-fade-host) .heading-1-v2 ~ .fade-in.char-fade-host{opacity:1!important;transform:none!important}
+.w-mod-js .v2-hero-parallax:has(.word-fade-host) .char-fade-host .cf{opacity:0;transition:opacity .6s cubic-bezier(.25,.1,.25,1)}
+.w-mod-js .v2-hero-parallax:has(.word-fade-play) .char-fade-host .cf{opacity:1;transition-delay:calc(.8s + var(--i) * 14ms)}
+.w-mod-js .v2-hero-parallax:has(.char-fade-host):has(.word-fade-play) .heading-1-v2 ~ .btn-group .fade-in.fade-in-active{transition-delay:1.6s!important}
+@media (prefers-reduced-motion:reduce){.v2-hero-parallax .char-fade-host .cf{opacity:1!important;transition:none!important}}
