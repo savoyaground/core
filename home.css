@@ -191,3 +191,62 @@ select.bw-input{-webkit-appearance:none;appearance:none;cursor:pointer}
    Webflow on .stats-track (64px, sides on the 1920 grid).
    ========================================================== */
 .section-container.py-0.bg-white.fade-section.w-variant-1a2407f9-76b4-2d7e-dda5-112388b828ff{padding:0}
+
+/* ==========================================================
+   TEAM CARDS · KEEP THE ROLE LIST (Dec 14, Home V4 sentence picker)
+   Opt-in: data-aud-keep on .aud-stage, or <meta name="savoya-aud-keep" content="1"> in the page head.
+   The role list stays while the panel is open; the active thumb follows the open team.
+   Desktop: the panel replaces the photo and benefit under the list; Ken Burns on the featured photo.
+   Tablet: panel above the list. Phone: iPhone-style push (list out left, panel in from the right),
+   panel fits one screen. Thumb sizes and offsets are native Webflow styles on the D variant.
+   ========================================================== */
+.aud-stage[data-aud-keep].is-settled .aud-grid{visibility:visible}
+.aud-stage[data-aud-keep] .aud-detail-copy{overflow:hidden;scrollbar-width:none}
+.aud-stage[data-aud-keep] .aud-detail-copy::-webkit-scrollbar{display:none}
+.aud-stage[data-aud-keep] .aud-card[aria-current=true] .aud-title{color:#141313}
+@media screen and (min-width:992px){
+  .aud-stage[data-aud-keep] .aud-detail{top:112px;border-radius:4px}
+  .aud-stage[data-aud-keep].is-open .aud-photo,
+  .aud-stage[data-aud-keep].is-open .aud-benefit,
+  .aud-stage[data-aud-keep].is-open .aud-arrow{opacity:0;visibility:hidden;pointer-events:none}
+  .aud-stage[data-aud-keep] .aud-detail-copy{padding:40px 6% 28px}
+  .aud-stage[data-aud-keep] .aud-detail-body{grid-row-gap:12px}
+  .aud-stage[data-aud-keep] .aud-detail-title{font-size:36px}
+  .aud-stage[data-aud-keep] .aud-detail-list li{padding:10px 0}
+  .aud-stage[data-aud-keep] .aud-item:first-child .aud-card{padding-left:0}
+}
+/* Ken Burns: the photo scales and drifts; clip-path keeps it inside its box and corners */
+@media screen and (min-width:992px) and (prefers-reduced-motion:no-preference){
+  .aud-stage[data-aud-keep] .aud-photo{animation:aud-kb 18s ease-in-out infinite alternate;animation-play-state:paused;will-change:transform}
+  .aud-stage[data-aud-keep] .aud-photo.is-active{animation-play-state:running}
+  .aud-stage[data-aud-keep] .aud-card:hover .aud-photo{transform:none}
+}
+@keyframes aud-kb{
+  0%{transform:scale(1) translate(0,0);clip-path:inset(0 round 4px)}
+  100%{transform:scale(1.12) translate(-2%,-1.5%);clip-path:inset(3.86% 7.36% 6.86% 3.36% round 3.57px)}
+}
+@media screen and (max-width:991px){
+  .aud-stage[data-aud-keep]{display:flex;flex-direction:column}
+  .aud-stage[data-aud-keep].is-open{min-height:0}
+  .aud-stage[data-aud-keep] .aud-detail{position:relative;inset:auto;order:-1;margin:0 0 24px;min-height:440px}
+}
+@media screen and (max-width:767px){
+  .aud-stage[data-aud-keep]{display:block}
+  .aud-stage[data-aud-keep].is-open,.aud-stage[data-aud-keep].is-closing{overflow:hidden}
+  .aud-stage[data-aud-keep] .aud-detail{order:0;margin:0;min-height:0;grid-template-rows:auto auto;z-index:auto;container-type:inline-size}
+  .aud-stage[data-aud-keep].is-open .aud-grid{position:absolute;top:0;left:0;right:0}
+  .aud-stage[data-aud-keep].is-settled .aud-grid{visibility:hidden}
+  .aud-stage[data-aud-keep].is-closing .aud-detail{display:grid;position:absolute;top:0;left:0;right:0}
+  .aud-stage[data-aud-keep] .aud-detail-photo{aspect-ratio:3/2;min-height:0}
+  .aud-stage[data-aud-keep] .aud-detail-copy{position:static;padding:20px 18px 22px}
+  .aud-stage[data-aud-keep] .aud-close{z-index:3;top:12px;right:12px}
+  .aud-stage[data-aud-keep] .aud-detail-nav{position:absolute;z-index:3;left:18px;right:6px;top:calc(66.667cqw - 52px);margin:0}
+  .aud-stage[data-aud-keep] .aud-count{color:#fffcf8;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+  .aud-stage[data-aud-keep] .aud-motion::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.35),transparent 28%,transparent 62%,rgba(0,0,0,.55))}
+  .aud-stage[data-aud-keep] .aud-detail-desc{display:none}
+  .aud-stage[data-aud-keep] .aud-detail-title{font-size:24px}
+  .aud-stage[data-aud-keep] .aud-detail-list li{padding:8px 0}
+}
+
+/* PERSONA HOVER (moved from PersonaHover 1.1.0): no entrance lift on the A / D role items at desktop */
+@media (min-width:992px){.aud-item.w-variant-d2cc6780-8554-2b57-a3d1-8467cc2dea37,.aud-item.w-variant-b4df96c9-e383-84eb-bb7b-4df8db4b6d65{transform:none!important}}
