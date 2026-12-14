@@ -36,6 +36,20 @@
   .w-mod-js .v2-hero-parallax .hero-badge{opacity:1;transform:none;transition:none}
 }
 
+/* Hero copy and buttons wait for the headline (Dec 14): the paragraph and the button group after the
+   .heading-1-v2 stay hidden until its word fade plays (.word-fade-play), then fade up in order:
+   copy at .8s, buttons at .95s (the last headline word ends ~1s in; the badge above follows at 1.15s).
+   Only when the word fade is set up (.word-fade-host), so the copy never stays hidden if JS fails. */
+.w-mod-js .v2-hero-parallax:has(.word-fade-host) .heading-1-v2 ~ .fade-in,
+.w-mod-js .v2-hero-parallax:has(.word-fade-host) .heading-1-v2 ~ .btn-group .fade-in{opacity:0!important;transform:translateY(8px)!important}
+.w-mod-js .v2-hero-parallax:has(.word-fade-play) .heading-1-v2 ~ .fade-in.fade-in-active,
+.w-mod-js .v2-hero-parallax:has(.word-fade-play) .heading-1-v2 ~ .btn-group .fade-in.fade-in-active{opacity:1!important;transform:none!important;transition-delay:.8s!important}
+.w-mod-js .v2-hero-parallax:has(.word-fade-play) .heading-1-v2 ~ .btn-group .fade-in.fade-in-active{transition-delay:.95s!important}
+@media (prefers-reduced-motion:reduce){
+  .w-mod-js .v2-hero-parallax .heading-1-v2 ~ .fade-in,
+  .w-mod-js .v2-hero-parallax .heading-1-v2 ~ .btn-group .fade-in{opacity:1!important;transform:none!important;transition:none!important}
+}
+
 /* Booking widget anchor (Home hero with Toggle: Booking Widget on). The hero must be the positioning
    parent so .hero-booking's bottom (clamp in Webflow) measures from the hero, not the window.
    Webflow sets .v2-hero-parallax.fade-section to position:static at 1280+ (the base class is fixed there
