@@ -30,6 +30,16 @@
   .nc1-nav.is-transparent ~ .v2-hero-parallax > .v2-hero-content{padding-top:104px}
 }
 
+/* COMPACT NAV (desktop, opt-in via <meta name="savoya-nav-compact" content="1">, set by subnav.js while the
+   home sub nav shows): .is-compact on .nc1-nav, .nc1-bar and .nc1-logo. Bar 52px (home nav is 65px from the
+   navfit script), buttons 40px / 36px (mega menu panel follows), logo width on the Webflow combo nc1-logo.is-compact.
+   --nav-h is set on the nav only, so full-screen sections that use the :root --nav-h do not resize. */
+@media (min-width:992px){
+  .nc1-nav.is-compact{--nav-h:52px}
+  .nc1-nav.is-compact .nc1-bar{height:52px}
+  .nc1-nav.is-compact .nc1-bar .btn-v2{padding-top:8px;padding-bottom:8px}
+}
+
 @media (prefers-reduced-motion:reduce){
   .nc1-nav.is-transparent,.nc1-nav.is-transparent .nc1-bar,.nc1-nav.is-transparent .nc1-logo-img{transition:none}
 }

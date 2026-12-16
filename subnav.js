@@ -8,8 +8,8 @@
      at the same point.
    - Both drop it again when the footer comes in.
    - Option, off by default: <meta name="savoya-nav-compact" content="1"> in the page head shrinks
-     Main Nav V2 on desktop while the bar is shown (adds .is-compact to .nc1-bar and .nc1-logo;
-     the sizes live on those Webflow combo classes). Pages with the transparent nav do not jump,
+     Main Nav V2 on desktop while the bar is shown (adds .is-compact to .nc1-nav, .nc1-bar and .nc1-logo;
+     sizes in nav-transparent.css and the Webflow combo nc1-logo.is-compact). Pages with the transparent nav do not jump,
      because nav-transparent.js keeps the nav's negative margin equal to its height.
    - Each .subnav-link points at a section id (href="#id"). Links whose section is not on
      the page are hidden, so new sections show up in the bar as soon as they exist.
@@ -60,6 +60,7 @@
       on = compactOpt && on && !mq.matches;
       if (on === compact || !navBar) return;
       compact = on;
+      nav.classList.toggle('is-compact', on);
       navBar.classList.toggle('is-compact', on);
       if (logo) logo.classList.toggle('is-compact', on);
     }
