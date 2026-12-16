@@ -9,7 +9,7 @@
    scrim at the top for legibility. Book Now keeps its gradient.
    ========================================================== */
 .nc1-nav.is-transparent{margin-bottom:calc(var(--nc1-h, 88px) * -1);transition:background-color .35s ease,box-shadow .35s ease}
-.nc1-nav.is-transparent .nc1-bar{transition:background-color .35s ease}
+.nc1-nav.is-transparent .nc1-bar{transition:background-color .35s ease,height .35s ease}
 .nc1-nav.is-transparent .nc1-logo-img{transition:filter .35s ease}
 
 .nc1-nav.is-transparent:not(.is-solid){background-color:transparent}

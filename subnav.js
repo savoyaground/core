@@ -7,6 +7,10 @@
    - Tablet / phone (991px and under): bar is fixed to the bottom; .is-shown slides it up
      at the same point.
    - Both drop it again when the footer comes in.
+   - Option, off by default: <meta name="savoya-nav-compact" content="1"> in the page head shrinks
+     Main Nav V2 on desktop while the bar is shown (adds .is-compact to .nc1-bar and .nc1-logo;
+     the sizes live on those Webflow combo classes). Pages with the transparent nav do not jump,
+     because nav-transparent.js keeps the nav's negative margin equal to its height.
    - Each .subnav-link points at a section id (href="#id"). Links whose section is not on
      the page are hidden, so new sections show up in the bar as soon as they exist.
    - .is-active + aria-current on the link for the section in view; the active link is
@@ -36,6 +40,9 @@
     });
     if (!items.length) { bar.style.display = 'none'; return; }
 
+    var compactOpt = !!document.querySelector('meta[name="savoya-nav-compact"][content="1"]');
+    var logo = nav && nav.querySelector('.nc1-logo');
+    var compact = false, fullH = 0;
     var current = null, ticking = false;
 
     function navH() { return navBar ? navBar.getBoundingClientRect().height : 0; }
@@ -45,7 +52,17 @@
     }
     function docTop(el) { return el.getBoundingClientRect().top + window.scrollY; }
 
-    function setTop() { bar.style.top = mq.matches ? '' : navH() + 'px'; }
+    function setTop() {
+      if (!compact) fullH = navH();
+      bar.style.top = mq.matches ? '' : navH() + 'px';
+    }
+    function setCompact(on) {
+      on = compactOpt && on && !mq.matches;
+      if (on === compact || !navBar) return;
+      compact = on;
+      navBar.classList.toggle('is-compact', on);
+      if (logo) logo.classList.toggle('is-compact', on);
+    }
 
     function update() {
       ticking = false;
@@ -75,9 +92,12 @@
         var p = (window.scrollY - start) / Math.max(1, end - start);
         prog.style.width = (Math.max(0, Math.min(1, p)) * 100) + '%';
       }
-      var pastHero = !hero || hero.getBoundingClientRect().bottom <= navH() + 1;
+      // threshold uses the full nav height, so shrinking the nav cannot flip it back
+      var pastHero = !hero || hero.getBoundingClientRect().bottom <= (fullH || navH()) + 1;
       var footIn = foot && foot.getBoundingClientRect().top < window.innerHeight - 60;
-      bar.classList.toggle('is-shown', pastHero && !footIn);
+      var show = pastHero && !footIn;
+      bar.classList.toggle('is-shown', show);
+      setCompact(show);
     }
     function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
 
@@ -92,7 +112,7 @@
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', function () { setTop(); onScroll(); });
-    if (mq.addEventListener) mq.addEventListener('change', function () { setTop(); onScroll(); });
+    if (mq.addEventListener) mq.addEventListener('change', function () { setCompact(false); setTop(); onScroll(); });
     if (window.ResizeObserver && navBar) new ResizeObserver(function () { setTop(); onScroll(); }).observe(navBar);
     setTop(); update();
   }
