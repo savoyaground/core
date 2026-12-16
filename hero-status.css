@@ -1,0 +1,17 @@
+/* ==========================================================
+   HERO STATUS WIDGET · savoyaground/core/hero-status.css
+   Hero Parallax > Toggle: Status Widget (Technology, Service page template).
+   Entrance uses the site animation system (card .fade-in, text .character-fade);
+   this adds the text timing, the idle float and the Lordicon icon size.
+   ========================================================== */
+.hero-status-card .hero-status-row .character-fade-char{transition-delay:calc(700ms + var(--character-index) * 20ms)}
+.hero-status-card .hero-status-row .hero-status-value .character-fade-char{transition-delay:calc(850ms + var(--character-index) * 20ms)}
+.hero-status-card .hero-status-row ~ .hero-status-row .hero-status-label .character-fade-char{transition-delay:calc(1000ms + var(--character-index) * 20ms)}
+.hero-status-card .hero-status-row ~ .hero-status-row .hero-status-value .character-fade-char{transition-delay:calc(1150ms + var(--character-index) * 20ms)}
+.hero-status-card.fade-in-active{animation:hsFloat 6s ease-in-out 2s infinite}
+@keyframes hsFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.hero-status-icon lord-icon{width:32px;height:32px;display:block}
+@media (prefers-reduced-motion:reduce){
+  .hero-status-card.fade-in-active{animation:none}
+  .hero-status-card .character-fade-char{transition-delay:0s!important}
+}

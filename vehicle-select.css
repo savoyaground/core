@@ -186,6 +186,8 @@
 @media (min-width: 761px) and (max-width: 900px) { .vs-copy { top: 116px; width: auto; right: var(--vs-gut); max-width: 620px; } }
 @media (max-width: 900px) { .vs-hud-top { flex-direction: column; gap: 12px; } .vs-name { font-size: 34px; line-height: 40px; } }
 @media (max-width: 767px) { .vs-hud-top .vs-tabs { display: flex; flex-wrap: nowrap; align-self: stretch; } .vs-hud-top .vs-tab { flex: 1 1 auto; padding-left: 8px; padding-right: 8px; text-align: center; } }
+/* small phones (320-374): tighter tab padding so "Individual Travel" is not clipped */
+@media (max-width: 374px) { .vs-hud-top .vs-tab { padding-left: 6px; padding-right: 6px; font-size: 13px; } }
 /* phone: one vehicle at a time; copy, stats, thumbs edge to edge, full-width button */
 @media (max-width: 760px) {
   .vs:not(.vs-ready) { height: auto; min-height: 100vh; min-height: 100svh; }
@@ -226,3 +228,46 @@
   -webkit-mask-composite:source-in;
   mask-image:linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent), linear-gradient(to bottom, transparent 4%, #000 30%, #000 80%, transparent);
   mask-composite:intersect}
+
+/* ---- option: data-vs-arrange="split" (off by default) ----
+   class tabs top centre; copy + CTA bottom left; thumbs + specs bottom right */
+@media (min-width: 761px) {
+  .vs[data-vs-arrange="split"] .vs-hud-top { top: -48px; /* 48px up into the section top padding */ flex-direction: row; align-items: center; justify-content: center; }
+  .vs[data-vs-arrange="split"] .vs-hud-top .vs-tabs { display: inline-flex; align-self: center; }
+  .vs[data-vs-arrange="split"] .vs-hud-top .vs-tab { flex: none; padding-left: 16px; padding-right: 16px; }
+  .vs[data-vs-arrange="split"] .vs-hud-top > span:first-child { display: none; }
+  .vs[data-vs-arrange="split"] .vs-dock { grid-template-columns: minmax(0,1fr) auto; grid-template-rows: auto auto; align-items: end; gap: 24px; padding-top: 16px; padding-bottom: 48px; }
+  .vs[data-vs-arrange="split"] .vs-copy { position: static; width: auto; max-width: none; grid-column: 1; grid-row: 1; pointer-events: auto; }
+  /* fixed measure, always 2 lines: every vehicle's copy wraps at the same line length and the dock never changes height */
+  .vs[data-vs-arrange="split"] .vs-desc { width: 608px; max-width: 100%; min-height: 56px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; text-wrap: pretty; }
+  .vs[data-vs-arrange="split"] .vs-badges { display: none; }
+  .vs[data-vs-arrange="split"] .vs-ctas { grid-column: 1; grid-row: 2; justify-self: start; align-self: center; }
+  .vs[data-vs-arrange="split"] .vs-roster { grid-column: 2; grid-row: 1; justify-self: end; align-self: end; gap: 12px; }
+  .vs[data-vs-arrange="split"] .vs-rs { width: auto; min-width: 88px; padding: 8px 4px 12px; }
+  .vs[data-vs-arrange="split"] .vs-rs img { height: 34px; }
+  .vs[data-vs-arrange="split"] .vs-rl { top: 24px; }
+  .vs[data-vs-arrange="split"] .vs-stats { display: flex; justify-content: flex-end; gap: 32px; grid-column: 2; grid-row: 2; justify-self: end; align-self: center; width: auto; max-width: none; }
+  .vs[data-vs-arrange="split"] .vs-stat { margin: 0; grid-template-columns: auto 72px auto; }
+}
+/* below 1440: Body Medium (16/24) on a 544px measure, still 2 lines for every vehicle */
+@media (min-width: 761px) and (max-width: 1439px) {
+  .vs[data-vs-arrange="split"] .vs-desc { width: 544px; font-size: 16px; line-height: 24px; min-height: 48px; }
+}
+/* phone: the copy box keeps the height of the longest description, so it never jumps between vehicles */
+@media (max-width: 760px) { .vs[data-vs-arrange="split"] .vs-desc { min-height: 84px; } }
+@media (max-width: 479px) { .vs[data-vs-arrange="split"] .vs-desc { min-height: 112px; } }
+@media (max-width: 374px) { .vs[data-vs-arrange="split"] .vs-desc { min-height: 140px; } }
+/* tablet: one column, copy then CTA, then thumbs and specs */
+@media (min-width: 761px) and (max-width: 1360px) {
+  .vs[data-vs-arrange="split"] .vs-dock { grid-template-columns: minmax(0,1fr); }
+  .vs[data-vs-arrange="split"] .vs-copy { grid-row: 1; }
+  .vs[data-vs-arrange="split"] .vs-ctas { grid-row: 2; }
+  .vs[data-vs-arrange="split"] .vs-roster { grid-column: 1; grid-row: 3; justify-self: start; }
+  .vs[data-vs-arrange="split"] .vs-stats { grid-column: 1; grid-row: 4; justify-self: start; }
+}
+
+/* ---- option: combo class .is-tabs-flat on the .vs block: class tabs with no shadow and a transparent
+   track; tab text, the black active pill, the focus ring and the drag states are unchanged ---- */
+.vs.is-tabs-flat .vs-tabs { box-shadow: none; background-color: transparent; }
+/* phones: 44px tap targets (the pill grows with the tab) */
+@media (max-width: 767px) { .vs.is-tabs-flat .vs-tab { height: 44px; padding-top: 15px; padding-bottom: 15px; } }

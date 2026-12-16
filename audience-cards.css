@@ -1,0 +1,120 @@
+/* ==========================================================
+   AUDIENCE CARDS (component: V2 Team Cards, [data-aud]) · savoyaground/core/audience-cards.css
+   Interaction-only styles for audience-cards.js: entrance fade, split panel (dark),
+   and the opt-in keep-the-role-list layout. Layout classes (aud-*) live in Webflow.
+   ========================================================== */
+
+/* ==========================================================
+   TEAM CARDS · ENTRANCE
+   Component: V2 Team Cards ([data-aud]). Cards fade in 175ms apart, then chip, title, arrow,
+   benefit line.
+   ========================================================== */
+
+.aud-stage .aud-fade{opacity:0;transform:translateY(8px);transition:opacity 1s cubic-bezier(.25,.1,.25,1),transform 1s cubic-bezier(.25,.1,.25,1)}
+.aud-stage .aud-fade.aud-fade-on{opacity:1;transform:translateY(0)}
+@media (prefers-reduced-motion:reduce){.aud-stage .aud-fade{opacity:1;transform:none;transition:none}}
+
+/* ==========================================================
+   TEAM CARDS · INTERACTION + DARK PANEL
+   Click a card: photo flies into the dark split panel, copy comes in line by line.
+   Prev / Next switch teams. Close or Escape reverse.
+   ========================================================== */
+
+.aud-stage.is-open .aud-detail{display:grid}
+.aud-stage.is-settled .aud-grid{visibility:hidden}
+.aud-stage[data-motion] .aud-close{pointer-events:none}
+.aud-item{transform-origin:50% 40%}
+.aud-card:hover .aud-photo{transform:scale(1.03)}
+.aud-card:hover .aud-arrow{transform:translateX(3px)}
+.aud-card:focus-visible,.aud-close:focus-visible,.aud-prev:focus-visible,.aud-next:focus-visible{outline:2px solid #c56129;outline-offset:3px}
+.aud-detail-list li{display:flex;gap:12px;align-items:baseline;padding:14px 0;border-top:1px solid rgba(29,29,29,.1);font-size:16px;line-height:1.4;color:#1d1d1d}
+.aud-detail-list li::before{content:"";flex:0 0 6px;height:6px;border-radius:50%;background:#c56129;transform:translateY(-2px)}
+.aud-count{font-variant-numeric:tabular-nums}
+.aud-motion{position:absolute;z-index:2;overflow:hidden;pointer-events:none;background:#141313}
+.aud-motion-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+@media screen and (max-width:767px){
+  .aud-stage.is-open{min-height:600px}
+  .aud-arrow svg{width:13px;height:13px}
+  .aud-detail-list li{padding:10px 0;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  .aud-photo,.aud-arrow{transition:none!important}
+}
+
+/* DARK PANEL (Dec 4): split panel in dark mode, white chevrons, minimal Close with an X drawn at cap height (link text is just "Close") */
+.aud-stage .aud-detail{background-color:#141313;border-color:rgba(255,255,255,.08)}
+.aud-stage .aud-detail-eyebrow{color:#dd9058}
+.aud-stage .aud-detail-title{color:#fffcf8}
+.aud-stage .aud-detail-desc{color:rgba(255,252,248,.72)}
+.aud-stage .aud-detail-list li{color:#fffcf8;border-top-color:rgba(255,255,255,.12)}
+.aud-stage .aud-count{color:rgba(255,252,248,.6)}
+.aud-stage .aud-prev,.aud-stage .aud-next{border:0;border-radius:0;background:none;color:#fff;opacity:.85;transition:opacity 200ms ease}
+.aud-stage .aud-prev:hover,.aud-stage .aud-next:hover{background:none;color:#fff;opacity:1}
+.aud-stage .aud-prev svg,.aud-stage .aud-next svg{display:none}
+.aud-stage .aud-prev::before,.aud-stage .aud-next::before{content:"";width:32px;height:32px;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E") center/contain no-repeat}
+.aud-stage .aud-next::before{transform:scaleX(-1)}
+.aud-stage .aud-close{top:24px;right:28px;min-height:0;padding:10px;margin:-10px;border:0;border-radius:0;background:none;color:#fff;opacity:.85;text-shadow:0 1px 8px rgba(0,0,0,.45);transition:opacity 200ms ease}
+.aud-stage .aud-close{gap:8px;line-height:1}
+.aud-stage .aud-close::after{content:"";width:.72em;height:.72em;flex:0 0 auto;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M1 1l8 8M9 1l-8 8'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M1 1l8 8M9 1l-8 8'/%3E%3C/svg%3E") center/contain no-repeat}
+.aud-stage .aud-close:hover{opacity:1}
+@media screen and (max-width:767px){.aud-stage .aud-close{top:16px;right:16px}}
+
+
+/* ==========================================================
+   TEAM CARDS · KEEP THE ROLE LIST (Dec 14, Home V4 sentence picker)
+   Opt-in: data-aud-keep on .aud-stage, or <meta name="savoya-aud-keep" content="1"> in the page head.
+   The role list stays while the panel is open; the active thumb follows the open team.
+   Desktop: the panel replaces the photo and benefit under the list; Ken Burns on the featured photo.
+   Tablet: panel above the list. Phone: iPhone-style push (list out left, panel in from the right),
+   panel fits one screen. Thumb sizes and offsets are native Webflow styles on the D variant.
+   ========================================================== */
+.aud-stage[data-aud-keep].is-settled .aud-grid{visibility:visible}
+.aud-stage[data-aud-keep] .aud-detail-copy{overflow:hidden;scrollbar-width:none}
+.aud-stage[data-aud-keep] .aud-detail-copy::-webkit-scrollbar{display:none}
+.aud-stage[data-aud-keep] .aud-card[aria-current=true] .aud-title{color:#141313}
+@media screen and (min-width:992px){
+  .aud-stage[data-aud-keep] .aud-detail{top:112px;border-radius:4px}
+  .aud-stage[data-aud-keep].is-open .aud-photo,
+  .aud-stage[data-aud-keep].is-open .aud-benefit,
+  .aud-stage[data-aud-keep].is-open .aud-arrow{opacity:0;visibility:hidden;pointer-events:none}
+  .aud-stage[data-aud-keep] .aud-detail-copy{padding:40px 6% 28px}
+  .aud-stage[data-aud-keep] .aud-detail-body{grid-row-gap:12px}
+  .aud-stage[data-aud-keep] .aud-detail-title{font-size:36px}
+  .aud-stage[data-aud-keep] .aud-detail-list li{padding:10px 0}
+  .aud-stage[data-aud-keep] .aud-item:first-child .aud-card{padding-left:0}
+}
+/* Ken Burns: the photo scales and drifts; clip-path keeps it inside its box and corners */
+@media screen and (min-width:992px) and (prefers-reduced-motion:no-preference){
+  .aud-stage[data-aud-keep] .aud-photo{animation:aud-kb 18s ease-in-out infinite alternate;animation-play-state:paused;will-change:transform}
+  .aud-stage[data-aud-keep] .aud-photo.is-active{animation-play-state:running}
+  .aud-stage[data-aud-keep] .aud-card:hover .aud-photo{transform:none}
+}
+@keyframes aud-kb{
+  0%{transform:scale(1) translate(0,0);clip-path:inset(0 round 4px)}
+  100%{transform:scale(1.12) translate(-2%,-1.5%);clip-path:inset(3.86% 7.36% 6.86% 3.36% round 3.57px)}
+}
+@media screen and (max-width:991px){
+  .aud-stage[data-aud-keep]{display:flex;flex-direction:column}
+  .aud-stage[data-aud-keep].is-open{min-height:0}
+  .aud-stage[data-aud-keep] .aud-detail{position:relative;inset:auto;order:-1;margin:0 0 24px;min-height:440px}
+}
+@media screen and (max-width:767px){
+  .aud-stage[data-aud-keep]{display:block}
+  .aud-stage[data-aud-keep].is-open,.aud-stage[data-aud-keep].is-closing{overflow:hidden}
+  .aud-stage[data-aud-keep] .aud-detail{order:0;margin:0;min-height:0;grid-template-rows:auto auto;z-index:auto;container-type:inline-size}
+  .aud-stage[data-aud-keep].is-open .aud-grid{position:absolute;top:0;left:0;right:0}
+  .aud-stage[data-aud-keep].is-settled .aud-grid{visibility:hidden}
+  .aud-stage[data-aud-keep].is-closing .aud-detail{display:grid;position:absolute;top:0;left:0;right:0}
+  .aud-stage[data-aud-keep] .aud-detail-photo{aspect-ratio:3/2;min-height:0}
+  .aud-stage[data-aud-keep] .aud-detail-copy{position:static;padding:20px 18px 22px}
+  .aud-stage[data-aud-keep] .aud-close{z-index:3;top:12px;right:12px}
+  .aud-stage[data-aud-keep] .aud-detail-nav{position:absolute;z-index:3;left:18px;right:6px;top:calc(66.667cqw - 52px);margin:0}
+  .aud-stage[data-aud-keep] .aud-count{color:#fffcf8;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+  .aud-stage[data-aud-keep] .aud-motion::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.35),transparent 28%,transparent 62%,rgba(0,0,0,.55))}
+  .aud-stage[data-aud-keep] .aud-detail-desc{display:none}
+  .aud-stage[data-aud-keep] .aud-detail-title{font-size:24px}
+  .aud-stage[data-aud-keep] .aud-detail-list li{padding:8px 0}
+}
+
+/* PERSONA HOVER (moved from PersonaHover 1.1.0): no entrance lift on the A / D role items at desktop */
+@media (min-width:992px){.aud-item.w-variant-d2cc6780-8554-2b57-a3d1-8467cc2dea37,.aud-item.w-variant-b4df96c9-e383-84eb-bb7b-4df8db4b6d65{transform:none!important}}
