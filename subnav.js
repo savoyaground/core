@@ -2,9 +2,11 @@
    HOME SUB NAV (V2 Sub Nav, .subnav) · behavior only
    Styles live on the Webflow classes: subnav, subnav-wrap, subnav-list, subnav-link
    (+ is-active), subnav-progress, subnav (+ is-shown).
-   - Desktop (992px+): bar docks under Main Nav V2; top is set to the nav bar height.
+   - Desktop (992px+): bar is fixed under Main Nav V2 (top = nav bar height) and tucked
+     behind it; .is-shown slides it down once the hero is passed (logos at the top).
    - Tablet / phone (991px and under): bar is fixed to the bottom; .is-shown slides it up
-     once the hero is passed and drops it again when the footer comes in.
+     at the same point.
+   - Both drop it again when the footer comes in.
    - Each .subnav-link points at a section id (href="#id"). Links whose section is not on
      the page are hidden, so new sections show up in the bar as soon as they exist.
    - .is-active + aria-current on the link for the section in view; the active link is
@@ -22,7 +24,7 @@
     var prog = bar.querySelector('.subnav-progress');
     var nav = document.querySelector('.nc1-nav');
     var navBar = nav && (nav.querySelector('.nc1-bar') || nav);
-    var hero = document.querySelector('.v2-hero-parallax') || bar.previousElementSibling;
+    var hero = bar.previousElementSibling || document.querySelector('.v2-hero-parallax');
     var foot = document.querySelector('.footer.is-v2, .footer, footer');
 
     var items = [];
@@ -39,7 +41,7 @@
     function navH() { return navBar ? navBar.getBoundingClientRect().height : 0; }
     function line() {
       // the y below which a section counts as "in view"
-      return mq.matches ? navH() : bar.getBoundingClientRect().bottom;
+      return mq.matches ? navH() : navH() + bar.offsetHeight;
     }
     function docTop(el) { return el.getBoundingClientRect().top + window.scrollY; }
 
@@ -73,13 +75,9 @@
         var p = (window.scrollY - start) / Math.max(1, end - start);
         prog.style.width = (Math.max(0, Math.min(1, p)) * 100) + '%';
       }
-      if (mq.matches) {
-        var pastHero = !hero || hero.getBoundingClientRect().bottom < navH();
-        var footIn = foot && foot.getBoundingClientRect().top < window.innerHeight - 60;
-        bar.classList.toggle('is-shown', pastHero && !footIn);
-      } else {
-        bar.classList.remove('is-shown');
-      }
+      var pastHero = !hero || hero.getBoundingClientRect().bottom <= navH() + 1;
+      var footIn = foot && foot.getBoundingClientRect().top < window.innerHeight - 60;
+      bar.classList.toggle('is-shown', pastHero && !footIn);
     }
     function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
 
