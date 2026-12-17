@@ -64,6 +64,8 @@
 .bts-step.is-on .bts-btn:first-child{animation:bts-hide .01s 1.85s both}
 
 /* receipt: torn bottom edge, prints in */
+/* the torn edge casts a shadow so the paper reads on the light section (the mask clips the receipt's own shadow) */
+.bts-vis.is-plain{filter:drop-shadow(0 1px 0 rgba(20,19,19,.12)) drop-shadow(0 16px 22px rgba(20,19,19,.12))}
 .bts-rcpt{-webkit-mask:linear-gradient(#000 calc(100% - 10px),transparent 0),conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 0 100%/16px 10px repeat-x;
   mask:linear-gradient(#000 calc(100% - 10px),transparent 0),conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 0 100%/16px 10px repeat-x}
 @keyframes bts-print{from{clip-path:inset(0 0 100% 0);transform:translateY(-12px)}to{clip-path:inset(0 0 0 0)}}
@@ -91,6 +93,12 @@
 @keyframes bts-goR{from{left:-3px;opacity:0}30%{opacity:1}to{left:calc(100% - 3px);opacity:0}}
 @keyframes bts-goL{from{left:calc(100% - 3px);opacity:0}30%{opacity:1}to{left:-3px;opacity:0}}
 @keyframes bts-goD{from{top:-3px;opacity:0}30%{opacity:1}to{top:calc(100% - 3px);opacity:0}}
+/* elbow (is-dr, Dec 17): down from the card, across one column, down into the next (step 06 to the centered 07) */
+.bts-arw.is-dr{top:100%;left:50%;width:calc(100% + var(--bts-gx));height:var(--bts-gy);background:none;color:rgba(20,19,19,.1)}
+.bts-arw.is-dr::before{content:"";position:absolute;left:-1px;top:0;width:calc(100% + 2px);height:calc(50% + 1px);border-left:2px solid currentColor;border-bottom:2px solid currentColor;box-sizing:border-box}
+.bts-arw.is-dr::after{content:"";position:absolute;right:-1px;top:50%;width:2px;height:50%;background:currentColor}
+.bts-step.is-on .bts-arw.is-dr,.bts-step.is-passed .bts-arw.is-dr{background:none;color:rgba(221,144,88,.5)}
+.bts-arw.is-dr .bts-pulse{display:none}
 @media (max-width:991px){.bts-arw{display:none}}
 
 /* 08 Trip complete (B): route draws, car drives, B and the title check turn green */
