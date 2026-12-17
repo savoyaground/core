@@ -144,3 +144,66 @@
   .bts-btn.is-ok{clip-path:none}.bts-rt,.bts-tchk{stroke-dashoffset:0}.bts-tmeta{opacity:1;transform:none}
   .bts-tb .bts-tr{fill:#38B76C;stroke:#38B76C}
 }
+
+/* ==========================================================
+   ROAD (data-bts="road", V2 Behind the Scenes Road): the road is drawn by bts.js through each stop's node.
+   ========================================================== */
+.btr-section::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(40% 30% at 85% 10%,rgba(245,173,89,.12),transparent 70%),radial-gradient(45% 30% at 10% 60%,rgba(197,97,41,.08),transparent 70%)}
+.btr-stop:first-child,.btr-road+.btr-car+.btr-stop{margin-top:0}
+.btr-road{pointer-events:none}
+.btr-base{fill:none;stroke:rgba(20,19,19,.08);stroke-width:14;stroke-linecap:round}
+.btr-lane{fill:none;stroke:rgba(20,19,19,.22);stroke-width:1.5;stroke-dasharray:6 10;stroke-linecap:round}
+.btr-drive{fill:none;stroke:url(#btr-grad);stroke-width:4;stroke-linecap:round}
+.btr-car{pointer-events:none;opacity:0}
+.btr-node,.btr-bpin{transition:background-color .5s,transform .5s}
+.btr-node-ic{fill:none;stroke:#C9C6C2;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:stroke .5s}
+.btr-stop.is-passed .btr-node{background-color:#141313}
+.btr-stop.is-passed .btr-node-ic{stroke:#F5AD59}
+.btr-stop.is-on .btr-node{transform:scale(1.12);box-shadow:0 0 0 6px #FFFCF8,0 0 0 10px rgba(245,173,89,.25),0 10px 26px rgba(197,97,41,.3)}
+.btr-blob{transform:translate(-50%,-50%);filter:blur(40px);background:radial-gradient(circle,rgba(245,173,89,.55),rgba(197,97,41,0) 70%)}
+.btr-notif,.btr-app{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.btr-shot.is-dark::before{content:"";position:absolute;inset:0;background:radial-gradient(80% 100% at 100% 0%,rgba(197,97,41,.38),transparent 70%),radial-gradient(rgba(255,252,248,.06) 1px,transparent 1.2px) 0 0/20px 20px}
+.btr-img{transform:scale(1.06);filter:saturate(.6);transition:transform 6s ease-out,filter .6s}
+.btr-stop.is-on .btr-img,.btr-stop.is-passed .btr-img{filter:none}
+.btr-stop.is-on .btr-img{transform:scale(1)}
+.btr-log .bts-ck{width:16px;height:16px;flex:none;color:#F5AD59}
+.btr-log-li.is-flag .bts-ck{color:#DD9058}
+.btr-ch-b .bts-bug{width:16px;height:18px}
+.btr-notif-ic .bts-bug{width:14px;height:16px}
+.btr-slip-h .bts-bug{width:15px;height:17px;color:#141313}
+.btr-tx,.btr-mo{opacity:.35;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.btr-stop.is-passed .btr-tx,.btr-stop.is-passed .btr-mo{opacity:1;transform:none}
+@keyframes btr-pop{from{opacity:0;transform:translateY(14px) scale(.95)}}
+.btr-stop.is-on .btr-float{animation:btr-pop .6s .15s cubic-bezier(.2,.8,.2,1) both}
+.btr-stop.is-on .btr-float.is-late{animation-delay:1s}
+.btr-stop.is-on .btr-log-li{animation:bts-line .45s cubic-bezier(.2,.8,.2,1) both}
+.btr-stop.is-on .btr-log-li:nth-child(2){animation-delay:.5s}
+.btr-stop.is-on .btr-log-li:nth-child(3){animation-delay:1s}
+.btr-stop.is-on .bts-btn.is-ok{animation:bts-wipe .45s 1.3s cubic-bezier(.4,0,.2,1) both}
+.btr-stop.is-on .bts-btn:first-child{animation:bts-hide .01s 1.75s both}
+.btr-slip{transform:rotate(-2.5deg);-webkit-mask:linear-gradient(#000 calc(100% - 10px),transparent 0),conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 0 100%/16px 10px repeat-x;
+  mask:linear-gradient(#000 calc(100% - 10px),transparent 0),conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 0 100%/16px 10px repeat-x}
+@keyframes btr-print{from{clip-path:inset(0 0 100% 0);transform:rotate(-2.5deg) translateY(-14px)}to{clip-path:inset(0 0 0 0);transform:rotate(-2.5deg)}}
+.btr-stop.is-on .btr-slip{animation:btr-print 1s .15s cubic-bezier(.2,.8,.2,1) both}
+.btr-bpin-ic{fill:none;stroke:#C9C6C2;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;transition:stroke .4s}
+.btr-end.is-on .btr-bpin{background-color:#38B76C}
+.btr-end.is-on .btr-bpin-ic{stroke:#fff;animation:bts-draw .45s .2s ease forwards}
+.btr-end.is-on .btr-bpin::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #38B76C;animation:btr-ring 1.8s .4s ease-out infinite}
+@keyframes btr-ring{from{transform:scale(1);opacity:.8}to{transform:scale(1.9);opacity:0}}
+.btr-notif.is-last{opacity:.35;transition:opacity .5s}
+.btr-end.is-on .btr-notif.is-last{opacity:1;animation:btr-pop .6s cubic-bezier(.2,.8,.2,1) both}
+.btr-end.is-on .btr-notif.is-d1{animation-delay:.3s}.btr-end.is-on .btr-notif.is-d2{animation-delay:.8s}.btr-end.is-on .btr-notif.is-d3{animation-delay:1.3s}
+.btr-star{fill:rgba(20,19,19,.15)}
+@keyframes btr-star{50%{transform:scale(1.3)}to{fill:#F5AD59;transform:none}}
+.btr-end.is-on .btr-star{animation:btr-star .3s ease forwards}
+.btr-end.is-on .btr-star:nth-child(1){animation-delay:1.8s}.btr-end.is-on .btr-star:nth-child(2){animation-delay:2s}
+.btr-end.is-on .btr-star:nth-child(3){animation-delay:2.2s}.btr-end.is-on .btr-star:nth-child(4){animation-delay:2.4s}
+.btr-end.is-on .btr-star:nth-child(5){animation-delay:2.6s}
+.btr-trip.has-pick .bts-who:not(.is-lit){opacity:.5}
+@media (min-width:992px) and (max-width:1199px){
+  .btr-shot,.btr-slip{width:380px}.btr-shot{height:260px}.btr-notif,.btr-app{width:270px}
+  .btr-stop{grid-template-columns:minmax(0,1fr) 96px minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  .btr-tx,.btr-mo{opacity:1;transform:none}.btr-bpin-ic{stroke-dashoffset:0}
+}
