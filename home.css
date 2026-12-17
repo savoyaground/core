@@ -260,7 +260,7 @@ select.bw-input{-webkit-appearance:none;appearance:none;cursor:pointer}
   .aud-section:has(.aud-stage[data-aud-tall]){display:flex;flex-direction:column;min-height:100vh;box-sizing:border-box}
   .aud-section:has(.aud-stage[data-aud-tall])>.aud-container{flex:1 1 auto;display:flex;flex-direction:column}
   .aud-stage[data-aud-tall]{flex:1 1 auto;display:flex;flex-direction:column}
-  .aud-stage[data-aud-tall] .aud-grid{flex:1 1 auto}
+  .aud-stage[data-aud-tall] .aud-grid{flex:1 1 auto;align-items:flex-start;align-content:flex-start}
   .aud-stage[data-aud-tall] .aud-photo{bottom:auto;height:calc(100% - 112px);object-fit:cover}
   .aud-stage[data-aud-tall] .aud-arrow{top:auto;bottom:0}
   .aud-stage[data-aud-tall] .aud-detail-copy{padding:48px}
