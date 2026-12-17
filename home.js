@@ -394,6 +394,27 @@
 })();
 
 /* ==========================================================
+   TEAM CARDS · FIRST ROLE (Dec 17)
+   Option (off by default): <meta name="savoya-aud-first" content="a travel manager">. Moves the role whose
+   data-role (or title) matches to the front of the list on this page only. Runs before the entrance and
+   the panel code, so numbering, Prev / Next and the sentence follow the new order.
+   ========================================================== */
+
+(function () {
+  var m = document.querySelector('meta[name="savoya-aud-first"]');
+  var want = m && (m.content || "").trim().toLowerCase();
+  if (!want) return;
+  document.querySelectorAll("[data-aud] .aud-grid").forEach(function (grid) {
+    var items = Array.prototype.slice.call(grid.querySelectorAll(".aud-item"));
+    var hit = items.filter(function (el) {
+      var t = el.querySelector(".aud-title");
+      return (el.dataset.role || "").trim().toLowerCase() === want || (t && t.textContent.trim().toLowerCase() === want);
+    })[0];
+    if (hit && hit !== items[0] && hit.parentNode === items[0].parentNode) items[0].parentNode.insertBefore(hit, items[0]);
+  });
+})();
+
+/* ==========================================================
    TEAM CARDS · ENTRANCE
    Component: V2 Team Cards ([data-aud]). Cards fade in 175ms apart, then chip, title, arrow,
    benefit line. Same code as the Technology page (still inline there).
@@ -770,6 +791,19 @@
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
     }, { passive: true });
     if (window.ResizeObserver) new ResizeObserver(placeMotion).observe(stage);
+    /* Option (off by default): <meta name="savoya-aud-open" content="1">. The panel starts open on the first
+       role, with no motion, scroll or focus change. Close works as usual. Not on phones with keep (the panel
+       would push the list off screen there). */
+    if (document.querySelector('meta[name="savoya-aud-open"]') && !pager() && items.length) {
+      selected = 0;
+      if (keep) setActive(0);
+      fill(0);
+      var p0 = q(items[0], ".aud-photo");
+      motion = makeMotion(p0 ? (p0.currentSrc || p0.src) : "");
+      stage.classList.add("is-open", "is-settled");
+      if (!keep) { grid.setAttribute("inert", ""); grid.setAttribute("aria-hidden", "true"); }
+      placeMotion();
+    }
   }
   function boot() { document.querySelectorAll("[data-aud]").forEach(init); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
