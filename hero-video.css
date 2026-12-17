@@ -14,3 +14,10 @@
   .hero-video-shade { background: linear-gradient(0deg, rgba(20,19,19,.92) 0%, rgba(20,19,19,.72) 40%, rgba(20,19,19,.6) 100%); }
 }
 @media (prefers-reduced-motion: reduce) { .hero-video { transition: none; } }
+/* lead option (savoya-hero-video-lead): hero copy held until the video plays; on release each piece keeps its own
+   transition and delay, so the word-by-word headline, copy, buttons and badge play in their usual order.
+   :not(#_) lifts it over hero-sequence.css's !important copy and button rules */
+.v2-hero-parallax.is-video-hold:not(#_) .heading-1-v2 .word-fade-item,
+.v2-hero-parallax.is-video-hold:not(#_) .heading-1-v2 ~ .fade-in,
+.v2-hero-parallax.is-video-hold:not(#_) .heading-1-v2 ~ .btn-group .fade-in,
+.v2-hero-parallax.is-video-hold:not(#_) .hero-badge { opacity: 0 !important; transition: none !important; }

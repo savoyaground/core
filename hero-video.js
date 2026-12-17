@@ -7,6 +7,10 @@
    Puts a muted, looping video over the hero photos (.v2-hero-bg), under the AI glare,
    with a shade so the headline, status cards and booking bar stay readable.
    Reduced motion or Save-Data: poster only.
+   Option (off by default): <meta name="savoya-hero-video-lead" content="200">. The video leads the entrance:
+     the headline, copy, buttons and badge wait until the video is playing, then start this many ms later
+     (cap: 1.5s if the video never plays). The headline also stops waiting for the gold last word when
+     core.js isn't on the page (animation.js would otherwise hold it 1.5s for a word that never comes).
    ========================================================================== */
 (function () {
   'use strict';
@@ -31,7 +35,19 @@
     bg.insertBefore(wrap, glare || null);
     bg.classList.add('has-hero-video');
 
-    function ready() { wrap.classList.add('is-ready'); }
+    /* lead option: hold the hero copy until the video plays (see header) */
+    var lead = parseInt(meta('savoya-hero-video-lead'), 10), hero = bg.closest('.v2-hero-parallax'), held = false;
+    if (!still && hero && lead >= 0) {
+      held = true;
+      hero.classList.add('is-video-hold');
+      if (!document.querySelector('script[src*="/core.js"]')) {
+        [].forEach.call(hero.querySelectorAll('.heading-1-v2[data-highlight-last-word]'), function (h) { h.removeAttribute('data-highlight-last-word'); });
+      }
+      setTimeout(release, 1500);
+    }
+    function release() { if (!held) return; held = false; hero.classList.remove('is-video-hold'); }
+
+    function ready() { wrap.classList.add('is-ready'); if (held) setTimeout(release, lead); }
     if (still) { ready(); return; }
     v.addEventListener('playing', ready, { once: true });
     v.addEventListener('loadeddata', function () { var p = v.play(); if (p && p.catch) p.catch(ready); }, { once: true });
