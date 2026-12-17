@@ -491,3 +491,30 @@
 .xp[data-xp] .xs-it-row.xs-now::before{box-shadow:0 0 0 5px rgba(150,100,64,.16)}
 .xp[data-xp] .xs-lock{background:#1D1E20}
 .xp[data-xp] .xs-toast{box-shadow:0 8px 20px rgba(0,0,0,.3)}
+
+/* SCROLL PIN (Dec 17), with the savoya-xp-pin option (experience.js wraps the section in .xp-pin and sets
+   data-xp-pin). 768+: the wrapper is one screen plus five steps tall and the section sticks to the top while it
+   scrolls; the active tab's bar fills with the scroll (--xp-p). A thin rule and the "Go to next / previous section"
+   link sit under the copy. Tabs and the link get a soft copper glow on hover. Phones: no pin, no link. */
+.xp-pin{position:relative}
+@media (min-width:768px){
+  .xp-pin.is-pinned{height:calc(100svh + 5 * var(--xp-step,70svh))}
+  .xp-pin.is-pinned>.xp{position:sticky;top:0}
+}
+.xp.is-pinned .xp-seg.xs-is-on i b{width:var(--xp-p,100%);transition:none}
+.xp[data-xp-pin] .xp-rule{width:100%;max-width:420px;height:1px;background:rgba(255,252,248,.12)}
+.xp[data-xp-pin] .xp-skip{display:inline-flex;align-items:center;gap:12px;align-self:flex-start;color:#C9CCD1;font:500 16px/1 Inter,sans-serif;text-decoration:none;transition:color .3s ease,text-shadow .4s ease}
+.xp[data-xp-pin] .xp-skip svg{box-sizing:content-box;width:16px;height:16px;padding:9px;border:1px solid rgba(255,252,248,.28);border-radius:50%;transition:transform .3s ease,border-color .3s ease,background-color .3s ease,box-shadow .45s ease}
+.xp[data-xp-pin] .xp-skip.is-up svg path{transform:rotate(180deg);transform-origin:8px 8px}
+.xp[data-xp-pin] .xp-skip:hover,.xp[data-xp-pin] .xp-skip:focus-visible{color:#FFFCF8;text-shadow:0 0 14px rgba(245,173,89,.55);outline:none}
+.xp[data-xp-pin] .xp-skip:hover svg,.xp[data-xp-pin] .xp-skip:focus-visible svg{transform:translateY(2px);border-color:rgba(245,173,89,.85);background:rgba(221,144,88,.14);box-shadow:0 0 14px 2px rgba(245,173,89,.45),0 0 36px 8px rgba(197,97,41,.28)}
+.xp[data-xp-pin] .xp-skip.is-up:hover svg,.xp[data-xp-pin] .xp-skip.is-up:focus-visible svg{transform:translateY(-2px)}
+.xp[data-xp-pin] .xp-seg i{transition:background-color .3s ease,box-shadow .45s ease}
+.xp[data-xp-pin] .xp-seg span{transition:color .3s ease,text-shadow .4s ease}
+.xp[data-xp-pin] .xp-seg:not(.xs-is-on):hover i{background:#4A4D53}
+.xp[data-xp-pin] .xp-seg:not(.xs-is-on):not(.xs-is-past):hover i b{width:24%;background:linear-gradient(90deg,#C56129,#F5AD59)}
+.xp[data-xp-pin] .xp-seg:hover i,.xp[data-xp-pin] .xp-seg:focus-visible i{box-shadow:0 0 12px 1px rgba(245,173,89,.5),0 0 30px 6px rgba(197,97,41,.26)}
+.xp[data-xp-pin] .xp-seg:hover span,.xp[data-xp-pin] .xp-seg:focus-visible span{color:#FFFCF8;text-shadow:0 0 14px rgba(245,173,89,.55)}
+.xp[data-xp-pin] .xp-seg:hover em{color:#FFFCF8}
+@media (max-width:767px){.xp[data-xp-pin] .xp-rule,.xp[data-xp-pin] .xp-skip{display:none}}
+@media (prefers-reduced-motion:reduce){.xp[data-xp-pin] .xp-skip,.xp[data-xp-pin] .xp-skip svg,.xp[data-xp-pin] .xp-seg i{transition:none}}

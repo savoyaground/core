@@ -55,6 +55,14 @@
   .v2-hero-parallax:has(> .hero-booking){flex-direction:column;height:auto}
   .v2-hero-parallax:has(> .hero-booking) > .v2-hero-bg{top:0;bottom:0;height:auto}
 }
+/* Entrance (Dec 17): the widget slides up and fades in after the headline, with the copy and buttons
+   (copy .8s, buttons .95s, widget 1.1s after the word fade starts). Held with the rest while hero-video's lead
+   option waits for the video (.is-video-hold). Safety: shows by 4s even if the word fade never runs. */
+.w-mod-js .v2-hero-parallax > .hero-booking{opacity:0;transform:translateY(32px);transition:opacity .9s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1);animation:hb-safe 0s 4s forwards}
+.w-mod-js .v2-hero-parallax:has(.word-fade-play) > .hero-booking{opacity:1;transform:none;transition-delay:1.1s}
+.v2-hero-parallax.is-video-hold:not(#_) > .hero-booking{opacity:0!important;transform:translateY(32px)!important;transition:none!important}
+@keyframes hb-safe{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.w-mod-js .v2-hero-parallax > .hero-booking{opacity:1;transform:none;transition:none;animation:none}}
 .bw-field.is-off{display:none!important}
 .bw-icon svg{width:24px;height:24px;display:block}
 .bw-input:focus{outline:none}

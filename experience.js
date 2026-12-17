@@ -26,7 +26,7 @@
     var photos = [].slice.call(root.querySelectorAll('.xp-photo img'));
     var clock = root.querySelector('.xp-clock');
     var DEV = ['desk', 'phone', 'phone', 'phone', 'phone', 'desk'];
-    var cur = -1, scale = { desk: 1, phone: 1 };
+    var cur = -1, scale = { desk: 1, phone: 1 }, pinSync = null;
     var small = function () { return innerWidth <= 767; };
     function fit() {
       var w = stage.clientWidth, h = stage.clientHeight;
@@ -67,6 +67,7 @@
       root.querySelector('[data-go="-1"]').setAttribute('aria-disabled', i === 0);
       root.querySelector('[data-go="1"]').setAttribute('aria-disabled', i === 5);
       place();
+      if (pinSync) pinSync(i);
     }
     root.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', function () { go(cur + (+b.getAttribute('data-go'))); }); });
     segs.forEach(function (sg, k) { sg.addEventListener('click', function () { go(k); }); });
@@ -84,6 +85,75 @@
     addEventListener('pointerup', function (e) { if (x0 === null) return; var dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1)); });
     if (window.ResizeObserver) new ResizeObserver(fit).observe(stage); else addEventListener('resize', fit);
     go(0); fit();
+    var pinMeta = document.querySelector('meta[name="savoya-xp-pin"]');
+    if (pinMeta) pinUp(parseFloat(pinMeta.getAttribute('content')) || 70);
+
+    /* SCROLL PIN (Dec 17). Option (off by default): <meta name="savoya-xp-pin" content="70">.
+       Tablet and desktop (768+): the section pins and scrolling steps through the six screens, one step per
+       "content" % of the screen height; the active tab's bar fills with the scroll. It only lets go once the
+       visitor has scrolled through all six while pinned (a fast flick or a sub nav jump past doesn't count),
+       or used the link under the copy; after that it is a normal section for the rest of the page view.
+       The link follows the scroll direction: "Go to next section" going down, "Go to previous section" going up.
+       Tabs and arrows scroll to their step while pinned. Phones keep the swipe slider. Styles: experience.css. */
+    function pinUp(stepVh) {
+      var mq = matchMedia('(min-width: 768px)');
+      var pin = document.createElement('div');
+      pin.className = 'xp-pin is-pinned';
+      pin.style.setProperty('--xp-step', stepVh + 'svh');
+      root.parentNode.insertBefore(pin, root); pin.appendChild(root);
+      root.setAttribute('data-xp-pin', ''); root.classList.add('is-pinned');
+      var copy = root.querySelector('.xp-copy');
+      var rule = document.createElement('div'); rule.className = 'xp-rule'; rule.setAttribute('aria-hidden', 'true');
+      var link = document.createElement('a'); link.className = 'xp-skip'; link.href = '#';
+      link.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/></svg><span>Go to next section</span>';
+      if (copy) { copy.appendChild(rule); copy.appendChild(link); }
+      var label = link.querySelector('span');
+      var pinned = true, seenAll = false, fromScroll = false, dir = 'down', lastY = scrollY, ticking = false;
+      function live() { return pinned && mq.matches; }
+      function span() { return pin.offsetHeight - innerHeight; }
+      function setDir(d) {
+        if (d === dir) return; dir = d;
+        link.classList.toggle('is-up', d === 'up');
+        label.textContent = d === 'up' ? 'Go to previous section' : 'Go to next section';
+      }
+      function unpin() {
+        if (!pinned) return;
+        var r = pin.getBoundingClientRect(), inside = r.top <= 0 && r.bottom >= innerHeight - 2;
+        var anchor = inside ? root : (pin.nextElementSibling || root), before = anchor.getBoundingClientRect().top;
+        pinned = false;
+        pin.classList.remove('is-pinned'); root.classList.remove('is-pinned'); root.style.removeProperty('--xp-p');
+        // keep what is on screen where it is
+        scrollBy({ top: anchor.getBoundingClientRect().top - (inside ? 0 : before), behavior: 'instant' });
+        lastY = scrollY;
+      }
+      function onScroll() {
+        ticking = false;
+        var y = scrollY; if (Math.abs(y - lastY) > 2) { setDir(y > lastY ? 'down' : 'up'); lastY = y; }
+        if (!live()) return;
+        var r = pin.getBoundingClientRect();
+        if (seenAll && r.bottom < innerHeight - 2) { unpin(); return; }
+        var p = Math.min(1, Math.max(0, -r.top / span())), f = p * 6, i = Math.min(5, Math.floor(f));
+        if (i !== cur) { fromScroll = true; go(i); fromScroll = false; }
+        if (i === 5 && r.top <= 0 && r.bottom >= innerHeight - 2) seenAll = true;
+        root.style.setProperty('--xp-p', ((p >= 1 ? 1 : f - i) * 100).toFixed(1) + '%');
+      }
+      // tabs, arrows and keys while pinned: scroll to that step so the scroll and the slider agree
+      pinSync = function (i) {
+        if (fromScroll || !live()) return;
+        var top = pin.getBoundingClientRect().top + scrollY + span() * (i / 6) + 2;
+        scrollTo({ top: top, behavior: 'instant' }); lastY = scrollY;
+        root.style.setProperty('--xp-p', '0%');
+      };
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        var up = dir === 'up'; unpin();
+        var prev = pin.previousElementSibling;
+        var top = up ? (prev ? prev.getBoundingClientRect().top + scrollY : 0) : pin.getBoundingClientRect().bottom + scrollY;
+        scrollTo({ top: top, behavior: 'smooth' });
+      });
+      addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+      onScroll();
+    }
   }
   function boot() { document.querySelectorAll('.xp[data-xp]').forEach(init); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
