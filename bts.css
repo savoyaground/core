@@ -1,0 +1,146 @@
+/* ==========================================================
+   BEHIND THE SCENES ("What happens after you book")
+   Components: V2 Behind the Scenes (Path, data-bts="path") and V2 Behind the Scenes Road (data-bts="road").
+   The look lives on the Webflow classes (bts-*). This file only holds what Webflow classes cannot:
+   icons inside SVG, connector lines, states set by bts.js (is-on, is-passed, is-in, is-lit, has-pick),
+   keyframes, the receipt's torn edge, the route drawing and reduced motion.
+   ========================================================== */
+
+[data-bts] .bts-sprite{position:absolute;width:0;height:0;overflow:hidden}
+[data-bts] svg{display:block}
+[data-bts] .bts-who,[data-bts] .bts-ctrl,[data-bts] .bts-step,[data-bts] .bts-tc{-webkit-tap-highlight-color:transparent}
+
+/* icons: logo mark and check drawn with CSS masks (the Webflow build keeps the svg boxes, sized here) */
+.bts-bug,.bts-ck{background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2214 7 68.41 80.09%22%3E%3Cpath d=%22M81.9993 56.1636V30.3005L42.3161 7L14.001 23.6353V30.18L65.874 60.6281L42.3273 74.4608L30.5657 67.5511V47.6409L25.368 44.5907V64.5129L19.1967 60.8869V40.9757L14 37.9245V63.7886L53.6841 87.0881L81.9983 70.4538V63.9091L30.1263 33.4609L53.672 19.6272L65.4316 26.536V46.4462L70.6313 49.4964V29.5752L76.8026 33.2001V53.1134L81.9993 56.1636ZM76.8016 67.0345V67.5501L53.6841 81.133L47.3956 77.439L70.9515 63.6001L76.8016 67.0345ZM25.0489 30.488L19.1977 27.0546V26.539L42.3161 12.956L48.6027 16.6492L25.0489 30.488Z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2214 7 68.41 80.09%22%3E%3Cpath d=%22M81.9993 56.1636V30.3005L42.3161 7L14.001 23.6353V30.18L65.874 60.6281L42.3273 74.4608L30.5657 67.5511V47.6409L25.368 44.5907V64.5129L19.1967 60.8869V40.9757L14 37.9245V63.7886L53.6841 87.0881L81.9983 70.4538V63.9091L30.1263 33.4609L53.672 19.6272L65.4316 26.536V46.4462L70.6313 49.4964V29.5752L76.8026 33.2001V53.1134L81.9993 56.1636ZM76.8016 67.0345V67.5501L53.6841 81.133L47.3956 77.439L70.9515 63.6001L76.8016 67.0345ZM25.0489 30.488L19.1977 27.0546V26.539L42.3161 12.956L48.6027 16.6492L25.0489 30.488Z%22/%3E%3C/svg%3E") center/contain no-repeat}
+.bts-ck{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M5 12.5l4.5 4.5L19 7.5%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M5 12.5l4.5 4.5L19 7.5%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")}
+.bts-av .bts-bug{width:10px;height:12px}
+.bts-av.is-lg .bts-bug{width:15px;height:17px}
+.bts-notif-ic .bts-bug{width:13px;height:15px}
+.bts-ch-b .bts-bug{width:15px;height:17px}
+.bts-rh-t .bts-bug{width:16px;height:18px;color:#141313}
+.bts-log .bts-ck{width:14px;height:14px;margin-top:1px;color:#F5AD59}
+.bts-log-li.is-flag .bts-ck{color:#DD9058}
+.bts-btn .bts-ck{width:12px;height:12px;color:#fff}
+.bts-tic .bts-ck{width:18px;height:18px;color:#fff}
+.bts-ctrl-ic{width:14px;height:14px;fill:currentColor}
+.bts-ctrl-ic .bts-pl{display:none}
+.bts-ctrl[aria-pressed="true"] .bts-ctrl-ic .bts-pz{display:none}
+.bts-ctrl[aria-pressed="true"] .bts-ctrl-ic .bts-pl{display:block}
+.bts-ctrl:focus-visible,.bts-step:focus-visible,.bts-tc:focus-visible,.bts-legend .bts-who:focus-visible{outline:2px solid #C56129;outline-offset:3px}
+
+/* glass panels */
+.bts-notif,.bts-app{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.bts-live::before{content:"";width:6px;height:6px;border-radius:50%;background:#38B76C;box-shadow:0 0 0 3px rgba(56,183,108,.2)}
+.bts-vis.is-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,19,19,0) 50%,rgba(20,19,19,.45));pointer-events:none}
+.bts-vis.is-dark::before{content:"";position:absolute;inset:0;background:radial-gradient(80% 100% at 100% 0%,rgba(197,97,41,.32),transparent 70%)}
+.bts-img{filter:saturate(.55) brightness(.92);transform:scale(1.001);transition:filter .6s}
+.bts-rrow:last-child{border-bottom:0}
+
+/* step states */
+.bts-vis,.bts-txt,.bts-tc-in{transition:border-color .4s,box-shadow .4s}
+.bts-step.is-on .bts-vis{box-shadow:0 0 0 2px #FFFCF8,0 0 0 4px #C56129,0 16px 36px rgba(197,97,41,.22)}
+.bts-step.is-on .bts-txt{border-color:#C56129;box-shadow:0 0 0 1px #C56129}
+.bts-step.is-on .bts-vis.is-plain{box-shadow:none}
+.bts-step.is-on .bts-rcpt{border-color:#C56129;box-shadow:0 0 0 1px #C56129,0 16px 36px rgba(197,97,41,.18)}
+.bts-step.is-on .bts-img{filter:none;animation:bts-kb 7s ease-out forwards}
+@keyframes bts-kb{to{transform:scale(1.07)}}
+@keyframes bts-pop{from{opacity:0;transform:translateY(-16px) scale(.95)}}
+@keyframes bts-line{from{opacity:0;transform:translateX(-10px)}}
+.bts-step.is-on .bts-notif,.bts-step.is-on .bts-app{animation:bts-pop .6s .15s cubic-bezier(.2,.8,.2,1) both}
+.bts-step.is-on .bts-log-li{animation:bts-line .45s cubic-bezier(.2,.8,.2,1) both}
+.bts-step.is-on .bts-log-li:nth-child(1){animation-delay:.2s}
+.bts-step.is-on .bts-log-li:nth-child(2){animation-delay:.75s}
+.bts-step.is-on .bts-log-li:nth-child(3){animation-delay:1.3s}
+.bts-step.is-on .bts-mini{animation:bts-pop .5s 2s cubic-bezier(.2,.8,.2,1) both}
+.bts-step.is-on .bts-bub.is-in{animation:bts-pop .5s .2s cubic-bezier(.2,.8,.2,1) both}
+.bts-step.is-on .bts-bub.is-out{animation:bts-pop .5s 1.1s cubic-bezier(.2,.8,.2,1) both}
+
+/* Accept trip: both labels share one cell (same width); green wipes in, then the copper one hides */
+.bts-btn{grid-area:1/1}
+.bts-btn.is-ok{clip-path:inset(0 100% 0 0)}
+@keyframes bts-wipe{to{clip-path:inset(0 0 0 0)}}
+@keyframes bts-hide{to{opacity:0}}
+.bts-step.is-on .bts-btn.is-ok{animation:bts-wipe .45s 1.4s cubic-bezier(.4,0,.2,1) both}
+.bts-step.is-on .bts-btn:first-child{animation:bts-hide .01s 1.85s both}
+
+/* receipt: torn bottom edge, prints in */
+.bts-rcpt{-webkit-mask:linear-gradient(#000 calc(100% - 10px),transparent 0),conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 0 100%/16px 10px repeat-x;
+  mask:linear-gradient(#000 calc(100% - 10px),transparent 0),conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 0 100%/16px 10px repeat-x}
+@keyframes bts-print{from{clip-path:inset(0 0 100% 0);transform:translateY(-12px)}to{clip-path:inset(0 0 0 0)}}
+.bts-step.is-on .bts-rcpt{animation:bts-print 1s .1s cubic-bezier(.2,.8,.2,1) both}
+.bts-step.is-on .bts-rrow{animation:bts-line .45s cubic-bezier(.2,.8,.2,1) both}
+.bts-step.is-on .bts-rrow:nth-child(1){animation-delay:.6s}
+.bts-step.is-on .bts-rrow:nth-child(2){animation-delay:.8s}
+.bts-step.is-on .bts-rrow:nth-child(3){animation-delay:1s}
+.bts-step.is-on .bts-rrow:nth-child(4){animation-delay:1.2s}
+.bts-step.is-on .bts-rrow:nth-child(5){animation-delay:1.4s}
+
+/* connector lines: card edge to card edge, with a running pulse */
+.bts-flow{--bts-gx:24px;--bts-gy:96px;--bts-vis:220px}
+.bts-arw{position:absolute;z-index:1;pointer-events:none;background:rgba(20,19,19,.1)}
+.bts-arw.is-r,.bts-arw.is-l{top:calc(var(--bts-vis) / 2 - 1px);height:2px;width:var(--bts-gx)}
+.bts-arw.is-r{left:100%}.bts-arw.is-l{right:100%}
+.bts-arw.is-d{top:100%;left:calc(50% - 1px);width:2px;height:var(--bts-gy)}
+.bts-pulse{position:absolute;width:6px;height:6px;border-radius:4px;background:#F5AD59;box-shadow:0 0 10px rgba(245,173,89,.9);opacity:0}
+.bts-arw.is-r .bts-pulse,.bts-arw.is-l .bts-pulse{top:-2px}
+.bts-arw.is-d .bts-pulse{left:-2px}
+.bts-step.is-on .bts-arw,.bts-step.is-passed .bts-arw{background:rgba(221,144,88,.5)}
+.bts-step.is-on .bts-arw.is-r .bts-pulse{animation:bts-goR 1.3s 1.2s cubic-bezier(.4,0,.2,1) infinite}
+.bts-step.is-on .bts-arw.is-l .bts-pulse{animation:bts-goL 1.3s 1.2s cubic-bezier(.4,0,.2,1) infinite}
+.bts-step.is-on .bts-arw.is-d .bts-pulse{animation:bts-goD 1.3s 1.2s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes bts-goR{from{left:-3px;opacity:0}30%{opacity:1}to{left:calc(100% - 3px);opacity:0}}
+@keyframes bts-goL{from{left:calc(100% - 3px);opacity:0}30%{opacity:1}to{left:-3px;opacity:0}}
+@keyframes bts-goD{from{top:-3px;opacity:0}30%{opacity:1}to{top:calc(100% - 3px);opacity:0}}
+@media (max-width:991px){.bts-arw{display:none}}
+
+/* 08 Trip complete (B): route draws, car drives, B and the title check turn green */
+.bts-tc-in{container-type:inline-size}
+.bts-tc-in::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 120% at 0% 100%,rgba(197,97,41,.32),transparent 70%),radial-gradient(rgba(255,252,248,.07) 1px,transparent 1.2px) 0 0/20px 20px}
+.bts-tc.is-on .bts-tc-in{box-shadow:0 0 0 2px #FFFCF8,0 0 0 4px #C56129,0 16px 36px rgba(197,97,41,.22)}
+.bts-tic{transition:background .4s,box-shadow .4s}
+.bts-tc.is-on .bts-tic{background:#38B76C;box-shadow:0 0 0 4px rgba(56,183,108,.25);transition-delay:2.7s}
+.bts-tlab-k{background:linear-gradient(90deg,#C56129,#F5AD59);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.bts-tmeta{opacity:0;transform:translateY(-4px);transition:opacity .4s,transform .4s}
+.bts-tc.is-on .bts-tmeta{opacity:1;transform:none;transition-delay:2.8s}
+.bts-tmap{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.bts-tmap.is-wide{display:none}
+@container (min-width:560px){.bts-tmap.is-wide{display:block}.bts-tmap.is-narrow{display:none}}
+@container (max-width:559px){.bts-chip:not(.is-ok){display:none}}
+.bts-rbg{fill:none;stroke:rgba(255,252,248,.14);stroke-width:3;stroke-dasharray:2 8;stroke-linecap:round}
+.bts-rt{fill:none;stroke:url(#bts-grad);stroke-width:4;stroke-linecap:round}
+.bts-tc.is-on .bts-rt{animation:bts-draw 2.4s .3s ease-in-out forwards}
+@keyframes bts-draw{to{stroke-dashoffset:0}}
+.bts-tpt circle{fill:#141313;stroke:#DD9058;stroke-width:3}
+.bts-tpt text{font:600 13px "Inter Variable",Inter,sans-serif;fill:#FFFCF8}
+.bts-tpt text.bts-ts{font-weight:400;font-size:12px;fill:rgba(255,252,248,.6)}
+.bts-tc.is-on .bts-tb .bts-tr{animation:bts-okf .01s 2.7s forwards}
+@keyframes bts-okf{to{fill:#38B76C;stroke:#38B76C}}
+.bts-tchk{stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20}
+.bts-tc.is-on .bts-tchk{animation:bts-draw .35s 2.8s ease forwards}
+.bts-tpt circle.bts-tping{fill:none;stroke:#38B76C;stroke-width:2;opacity:0}
+.bts-tc.is-on .bts-tping{animation:bts-ping 1.6s 2.9s ease-out infinite}
+@keyframes bts-ping{from{opacity:.9;r:12}to{opacity:0;r:34}}
+.bts-tpt circle.bts-tcar{fill:#F5AD59;stroke:none;filter:drop-shadow(0 0 6px rgba(245,173,89,.9));opacity:0}
+
+/* role filter: a legend pill lights the matching card pills with the master .glow-card halo (core cards.css) */
+.bts-who{transition:border-color .5s,box-shadow .5s,opacity .4s}
+.bts-who.glow-card.is-lit::before{opacity:1;animation-play-state:running}
+.bts-who.glow-card.is-lit{border-color:rgba(197,97,41,.6);box-shadow:0 0 24px rgba(245,173,89,.28),0 0 60px rgba(197,97,41,.16)}
+.bts-legend.has-pick .bts-who:not(.is-lit){opacity:.55}
+.bts-flow.has-pick .bts-ppl .bts-who:not(.is-lit){opacity:.5}
+
+/* entrance along the path (only once JS is running) */
+[data-bts="path"].is-js .bts-head,[data-bts="path"].is-js .bts-step,[data-bts="path"].is-js .bts-tc{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+[data-bts="path"].is-js.is-in .bts-head,[data-bts="path"].is-js.is-in .bts-step,[data-bts="path"].is-js.is-in .bts-tc{opacity:1;transform:none}
+[data-bts="path"].is-in .bts-step.is-s1{transition-delay:.1s}[data-bts="path"].is-in .bts-step.is-s2{transition-delay:.3s}
+[data-bts="path"].is-in .bts-step.is-s3{transition-delay:.5s}[data-bts="path"].is-in .bts-step.is-s4{transition-delay:.7s}
+[data-bts="path"].is-in .bts-step.is-s5{transition-delay:.9s}[data-bts="path"].is-in .bts-step.is-s6{transition-delay:1.1s}
+[data-bts="path"].is-in .bts-step.is-s7{transition-delay:1.3s}[data-bts="path"].is-in .bts-tc{transition-delay:1.5s}
+[data-bts="path"].is-in .bts-step.is-on,[data-bts="path"].is-in .bts-tc.is-on{transition-delay:0s}
+
+@media (prefers-reduced-motion:reduce){
+  [data-bts] *,[data-bts] *::before,[data-bts] *::after{animation:none!important;transition:none!important}
+  [data-bts].is-js .bts-head,[data-bts].is-js .bts-step,[data-bts].is-js .bts-tc{opacity:1;transform:none}
+  .bts-btn.is-ok{clip-path:none}.bts-rt,.bts-tchk{stroke-dashoffset:0}.bts-tmeta{opacity:1;transform:none}
+  .bts-tb .bts-tr{fill:#38B76C;stroke:#38B76C}
+}
