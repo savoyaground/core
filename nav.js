@@ -12,6 +12,11 @@
  *   - Menu motion (V3): the first time the menu is hovered, the active
  *     column's black panel rises from the bottom with its image reveal (0.9s
  *     ease-in-out sine); after that, columns fade to black as in V1.
+ *     Dec 17: once per browser session, not per page. The intro (black rise +
+ *     image reveal-up) plays on the first menu open after the browser opens;
+ *     after that the images just show (links still fade in). A session cookie
+ *     (savoya_nav_intro, no expiry) remembers it across pages and tabs until
+ *     the browser closes.
  *     data-nc1-rise="open" on .nc1-nav makes it rise on every open instead.
  *   - Image ripple: when a column becomes active, a faint water ripple spreads
  *     across its image (SVG displacement, 1.8s) with a soft highlight ring;
@@ -39,6 +44,9 @@
  */
 (function () {
   'use strict';
+
+  // ---- intro once per browser session (see header) -------------------------
+  function introSeen() { return document.cookie.split('; ').indexOf('savoya_nav_intro=1') > -1; }
 
   // ---- pixel arrow shapes (1px squares) ------------------------------------
   // Inline SVG with shape-rendering="crispEdges" snaps every square to the
@@ -460,7 +468,7 @@
     document.body.appendChild(backdrop);
 
     // Black panel: rises from the bottom on the first hover only, then fades.
-    // RISE_ONCE = 'page' -> once per page view; 'open' -> every time the menu opens.
+    // RISE_ONCE = 'page' -> once per browser session (cookie); 'open' -> every time the menu opens.
     var RISE_ONCE = nav.getAttribute('data-nc1-rise') === 'open' ? 'open' : 'page';
     function has(el, c) { return el.classList.contains(c); }
     function add(el, c) { if (!has(el, c)) el.classList.add(c); }
@@ -479,7 +487,7 @@
     function measureAll() { cols.forEach(measureTextDelays); }
     if (document.readyState === 'complete') measureAll(); else window.addEventListener('load', measureAll);
     window.addEventListener('resize', measureAll);
-    armRise();
+    if (RISE_ONCE === 'open' || !introSeen()) armRise();
 
     var wasOpen = false, openTimer = null, loaded = false;
     function sync() {
@@ -739,7 +747,21 @@
 
     // ---- entrance animation (classes from savoyaground/animation) --------
     // animation.js reveals .fade-in / .reveal-up once on page load, while the
-    // menu is still hidden. Replay them here every time the menu opens.
+    // menu is still hidden. Replay them here when the menu opens: the images
+    // (thumbnails, sidebar CTA image) only on the first open of the browser
+    // session, the links every time. The session cookie savoya_nav_intro
+    // (cleared when the browser closes) remembers it across pages and tabs.
+    var INTRO_EVERY = nav.getAttribute('data-nc1-rise') === 'open';
+    var introDone = !INTRO_EVERY && document.cookie.split('; ').indexOf('savoya_nav_intro=1') > -1;
+    function markIntro() {
+      if (INTRO_EVERY || introDone) return;
+      introDone = true;
+      document.cookie = 'savoya_nav_intro=1; path=/; SameSite=Lax';
+    }
+    function isImage(el) {
+      return el.tagName === 'IMG' || el.classList.contains('reveal-up') || !!el.closest('.nc1-thumb, .nc1-cta-media');
+    }
+    function keep(el) { return !introDone || !isImage(el); }
     var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
     var ANIM_SEL = '.fade-in, .reveal-up';
     var ACTIVE = { 'fade-in': 'fade-in-active', 'reveal-up': 'reveal-up-active' };
@@ -785,18 +807,30 @@
       }, MAX_DELAY + 700);
     }
 
+    // Show without animating (images after the session's first open).
+    function showNow(els) {
+      els.forEach(function (el) {
+        el.style.transition = 'none'; el.style.transitionDelay = '';
+        activeClasses(el).forEach(function (c) { el.classList.add(c); });
+      });
+      void panel.offsetWidth;
+      els.forEach(function (el) { el.style.transition = ''; });
+    }
+
     // Rendered = not inside display:none (e.g. a closed mobile accordion).
     function rendered(el) { return el.getClientRects().length > 0; }
 
     function playPanelEntrance() {
       var groups = cols.map(function (col) {
-        return $$(ANIM_SEL, col).filter(rendered);
+        return $$(ANIM_SEL, col).filter(rendered).filter(keep);
       });
       var rest = $$(ANIM_SEL, panel).filter(function (el) {
-        return !el.closest('.nc1-col') && rendered(el);
+        return !el.closest('.nc1-col') && rendered(el) && keep(el);
       });
       if (rest.length) groups.push(rest); // Sidebar CTA image + link
+      if (introDone) showNow($$(ANIM_SEL, panel).filter(isImage)); // already revealed this session: just show
       replay(groups);
+      markIntro(); // images reveal once per browser session
     }
 
     function openPanel(tabIndex) {
