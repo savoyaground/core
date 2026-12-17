@@ -37,6 +37,7 @@
     root.classList.add('is-js');
     var all = $$(root, '.bts-step').sort(function (a, b) { return a.getAttribute('data-step') - b.getAttribute('data-step'); });
     var tc = root.querySelector('.bts-tc'); if (tc) all.push(tc);
+    var tcEnd = tc && tc.querySelector('.btr-end'); /* Path V2 ending = the Path V3 finale (check, times, last notifications) */
     var cur = -1, timer = null, paused = false, started = false, DWELL = 4200, LAST = 7000;
     function carRun() {
       var svg = $$(root, '.bts-tmap').filter(function (m) { return getComputedStyle(m).display !== 'none'; })[0]; if (!svg) return;
@@ -53,6 +54,7 @@
     function show(i) {
       var was = cur; cur = i;
       all.forEach(function (el, k) { el.classList.toggle('is-on', k === i); el.classList.toggle('is-passed', k < i); });
+      if (tcEnd) tcEnd.classList.toggle('is-on', all[i] === tc);
       if (tc && all[i] === tc && was !== i && !reduce) carRun();
     }
     function schedule() {

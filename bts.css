@@ -100,6 +100,8 @@
 .bts-step.is-on .bts-arw.is-dr,.bts-step.is-passed .bts-arw.is-dr{background:none;color:rgba(221,144,88,.5)}
 .bts-arw.is-dr .bts-pulse{display:none}
 @media (max-width:991px){.bts-arw{display:none}}
+/* Path V2 ending (.btr-end.is-path inside .bts-tc): last notifications stay centered at every width */
+.btr-end.is-path .btr-lastn{justify-content:center}
 
 /* 08 Trip complete (B): route draws, car drives, B and the title check turn green */
 .bts-tc-in{container-type:inline-size}
