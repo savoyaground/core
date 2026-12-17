@@ -248,5 +248,37 @@ select.bw-input{-webkit-appearance:none;appearance:none;cursor:pointer}
   .aud-stage[data-aud-keep] .aud-detail-list li{padding:8px 0}
 }
 
+/* ==========================================================
+   TEAM CARDS · TALL (Dec 17, Home V2 / V5)
+   Opt-in: <meta name="savoya-aud-tall" content="1"> with savoya-aud-keep (home.js sets data-aud-tall).
+   Desktop: section fills the screen; the panel and the closed-state photo share one height (to the
+   bottom of the section). Tablet: closed state shows the active photo where the panel sits, both 600px.
+   Phone: closed and open share one height, photo in the same spot. Bullets become thin dashes.
+   ========================================================== */
+.aud-stage[data-aud-tall] .aud-detail-list li::before{flex:0 0 14px;height:1.5px;border-radius:1px;transform:translateY(-.32em)}
+@media screen and (min-width:992px){
+  .aud-section:has(.aud-stage[data-aud-tall]){display:flex;flex-direction:column;min-height:100vh;box-sizing:border-box}
+  .aud-section:has(.aud-stage[data-aud-tall])>.aud-container{flex:1 1 auto;display:flex;flex-direction:column}
+  .aud-stage[data-aud-tall]{flex:1 1 auto;display:flex;flex-direction:column}
+  .aud-stage[data-aud-tall] .aud-grid{flex:1 1 auto}
+  .aud-stage[data-aud-tall] .aud-photo{bottom:auto;height:calc(100% - 112px);object-fit:cover}
+  .aud-stage[data-aud-tall] .aud-arrow{top:auto;bottom:0}
+  .aud-stage[data-aud-tall] .aud-detail-copy{padding:48px}
+}
+@media screen and (min-width:768px) and (max-width:991px){
+  .aud-stage[data-aud-tall]{--aud-h:600px}
+  .aud-stage[data-aud-tall] .aud-detail{min-height:0;height:var(--aud-h)}
+  .aud-stage[data-aud-tall] .aud-detail-copy{padding:40px 32px}
+  .aud-stage[data-aud-tall]:not(.is-open) .aud-grid{padding-top:calc(var(--aud-h) + 24px)}
+  .aud-stage[data-aud-tall]:not(.is-open) .aud-photo{display:block;position:absolute;top:0;left:0;width:100%;height:var(--aud-h);object-fit:cover;border-radius:4px}
+}
+@media screen and (max-width:767px){
+  .aud-stage[data-aud-tall]{container-type:inline-size;--aud-h:calc(66.667cqw + 311px)}
+  .aud-stage[data-aud-tall] .aud-detail{min-height:var(--aud-h)}
+  .aud-stage[data-aud-tall] .aud-detail-copy{padding:24px 20px}
+  .aud-stage[data-aud-tall]:not(.is-open) .aud-grid{min-height:var(--aud-h);box-sizing:border-box;padding-top:calc(66.667cqw + 16px)}
+  .aud-stage[data-aud-tall]:not(.is-open) .aud-photo{display:block;position:absolute;top:0;left:0;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:4px}
+}
+
 /* PERSONA HOVER (moved from PersonaHover 1.1.0): no entrance lift on the A / D role items at desktop */
 @media (min-width:992px){.aud-item.w-variant-d2cc6780-8554-2b57-a3d1-8467cc2dea37,.aud-item.w-variant-b4df96c9-e383-84eb-bb7b-4df8db4b6d65{transform:none!important}}

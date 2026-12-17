@@ -480,6 +480,9 @@
     if (!grid || !detail) return;
     var keep = stage.hasAttribute("data-aud-keep") || !!document.querySelector('meta[name="savoya-aud-keep"]');
     if (keep) stage.setAttribute("data-aud-keep", "");
+    /* Option (off by default, needs keep): <meta name="savoya-aud-tall" content="1">. Full-height section,
+       open and closed states the same height at every width, dash bullets. Styles: home.css TEAM CARDS · TALL */
+    if (keep && document.querySelector('meta[name="savoya-aud-tall"]')) stage.setAttribute("data-aud-tall", "");
     var copy = detail.querySelector(".aud-detail-copy");
     var slot = detail.querySelector(".aud-detail-photo");
     var close = detail.querySelector(".aud-close");
