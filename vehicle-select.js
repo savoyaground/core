@@ -89,6 +89,10 @@
        Going forward, the selected vehicle fades away in place with a light blur, starting at once, instead of
        zooming forward past the camera (desktop / tablet layout). */
     var EXIT_FADE = root.dataset.vsExit === 'fade' || !!document.querySelector('meta[name="savoya-vs-exit"][content="fade"]');
+    // "place" (Dec 18): one vehicle at a time. No faded neighbour waiting on the side; the arrows cross-fade in place
+    // (the vehicle fades out with a light blur, the next one fades in where it stood). Flat Profile C only.
+    var SWAP = root.dataset.vsExit === 'place' || !!document.querySelector('meta[name="savoya-vs-exit"][content="place"]');
+    if (SWAP) EXIT_FADE = true;
     var hasPrev = function () { return VK() === 'd'; };
     function slotOf(i, cur) { if (cur === undefined) cur = S.cur; var r = ((i - cur) % n + n) % n; if (r === 0) return 'sel'; if (r === 1) return 'next'; if (r === n - 1 && hasPrev()) return 'prev'; return 'hidden'; }
 
@@ -150,9 +154,13 @@
       var glow = document.createElement('div'); glow.className = 'vs-lights'; layer.appendChild(glow);
       var hk = [.16, .34];
       function cfg() {
-        var k = VK(), v = FV[k], m = W < 768 ? FVm[k] : null; if (!m) return v;
-        var o = {}; for (var p in v) o[p] = v[p]; o.base = m.base;
-        ['sel', 'next', 'prev', 'far', 'out'].forEach(function (s) { if (v[s]) o[s] = Object.assign({}, v[s], m[s] || {}); });
+        var k = VK(), v = FV[k], m = W < 768 ? FVm[k] : null, o = {}, p;
+        for (p in v) o[p] = v[p];
+        if (m) { o.base = m.base; ['sel', 'next', 'prev', 'far', 'out'].forEach(function (s) { if (v[s]) o[s] = Object.assign({}, v[s], m[s] || {}); }); }
+        if (SWAP && k === 'c') { // every slot but the selected one sits on the selected spot, invisible and a little blurred
+          var gone = Object.assign({}, o.sel, { op: 0, b: 6, g: 0 });
+          o.next = Object.assign({}, gone, { s: o.sel.s * .99 }); o.far = o.next; o.out = Object.assign({}, gone, { s: o.sel.s * 1.01 });
+        }
         return o;
       }
       var geom = function (slot) { var v = cfg(); return slot === 'hidden' ? v.far : (v[slot] || v.far); };
@@ -214,8 +222,10 @@
           if (to === 'sel') shineLater(c, v.dur + 60);
           if (to === 'hidden') { var o = outOf(v); tween(c, dir > 0 ? o : v.far, v.dur * (dir > 0 && o.fade || .85)); return; } // C: zooms forward past the camera and fades (or fades in place)
           var wrap = (from === 'prev' && to === 'next') || (from === 'next' && to === 'prev');
-          if (from === 'hidden' || wrap) { setNow(c, dir > 0 ? v.far : Object.assign({}, v.out, { op: 0 })); tween(c, geom(to), v.dur, to === 'sel' ? 0 : v.dur * .12); return; }
-          tween(c, geom(to), v.dur);
+          var inDelay = SWAP && to === 'sel' && VK() === 'c' ? v.dur * .3 : 0; // place: the new one starts as the old one fades
+          if (from === 'hidden' || wrap) { setNow(c, dir > 0 ? v.far : Object.assign({}, v.out, { op: 0 })); tween(c, geom(to), v.dur, to === 'sel' ? inDelay : v.dur * .12); return; }
+          if (SWAP && VK() === 'c' && to !== 'sel') { tween(c, geom(to), v.dur * .55); return; }
+          tween(c, geom(to), v.dur, inDelay);
         });
       }
       function resize() { W = view.clientWidth || 1; H = view.clientHeight || 1; layout(); }
