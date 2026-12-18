@@ -39,6 +39,11 @@
     var tc = root.querySelector('.bts-tc'); if (tc) all.push(tc);
     var tcEnd = tc && tc.querySelector('.btr-end'); /* Path V2 ending = the Path V3 finale (check, times, last notifications) */
     var cur = -1, timer = null, paused = false, started = false, DWELL = 4200, LAST = 7000;
+    /* Option (off by default, Dec 18): scroll mode. data-bts-mode="scroll" on the section, or
+       <meta name="savoya-bts-scroll" content="1">. Steps light up as the page scrolls instead of on a timer, so the
+       visitor always reaches Trip complete (the green check turns on once it is well in view). No Pause button. */
+    var SCROLL = root.getAttribute('data-bts-mode') === 'scroll' || !!document.querySelector('meta[name="savoya-bts-scroll"]');
+    if (SCROLL) root.setAttribute('data-bts-mode', 'scroll');
     function carRun() {
       var svg = $$(root, '.bts-tmap').filter(function (m) { return getComputedStyle(m).display !== 'none'; })[0]; if (!svg) return;
       var p = svg.querySelector('.bts-rt'), car = svg.querySelector('.bts-tcar'), L = p.getTotalLength(), t0 = null, dur = 2400, delay = 300;
@@ -58,11 +63,29 @@
       if (tc && all[i] === tc && was !== i && !reduce) carRun();
     }
     function schedule() {
-      clearTimeout(timer); if (paused || reduce || !started) return;
+      clearTimeout(timer); if (SCROLL || paused || reduce || !started) return;
       timer = setTimeout(function () { show((cur + 1) % all.length); schedule(); }, cur === all.length - 1 ? LAST : DWELL);
+    }
+    function scrollPick() {
+      var flow = root.querySelector('.bts-flow'); if (!flow) return;
+      var line = innerHeight * .62, fr = flow.getBoundingClientRect();
+      var steps = all.filter(function (el) { return el !== tc; });
+      var end = tc ? tc.getBoundingClientRect().top : fr.bottom, h = Math.max(1, end - fr.top), idx = -1;
+      steps.forEach(function (el, k) { if (fr.top + h * (k / steps.length) < line) idx = k; });
+      if (tc) {
+        var mark = (tc.querySelector('.btr-bpin') || tc).getBoundingClientRect();
+        if (mark.top + 40 < innerHeight * .8) idx = all.length - 1;
+      }
+      if (idx !== cur) show(idx);
+    }
+    if (SCROLL && !reduce) {
+      var ticking = false;
+      addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; scrollPick(); }); } }, { passive: true });
+      addEventListener('resize', scrollPick);
     }
     function begin() {
       root.classList.add('is-in'); if (started) return; started = true;
+      if (SCROLL) { setTimeout(scrollPick, reduce ? 0 : 600); return; }
       setTimeout(function () { if (cur < 0) show(0); schedule(); }, reduce ? 0 : 1700);
     }
     all.forEach(function (el, k) {
