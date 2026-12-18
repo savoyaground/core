@@ -102,6 +102,7 @@
 @media (max-width:991px){.bts-arw{display:none}}
 /* scroll mode (savoya-bts-scroll): steps follow the scroll, so no Pause button */
 [data-bts-mode="scroll"] .bts-ctrl{display:none}
+[data-bts-mode="scroll"] .bts-step,[data-bts-mode="scroll"] .bts-tc{cursor:default}
 /* Path V2 ending (.btr-end.is-path inside .bts-tc): last notifications stay centered at every width */
 .btr-end.is-path .btr-lastn{justify-content:center}
 

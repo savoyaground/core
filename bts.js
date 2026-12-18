@@ -89,6 +89,7 @@
       setTimeout(function () { if (cur < 0) show(0); schedule(); }, reduce ? 0 : 1700);
     }
     all.forEach(function (el, k) {
+      if (SCROLL) { el.removeAttribute('tabindex'); return; } /* scroll mode: the scroll drives it, no click state */
       function go(e) { if (e.target.closest('.bts-who') && e.target.closest('.bts-legend')) return; started = true; show(k); schedule(); }
       el.addEventListener('click', go);
       el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } });

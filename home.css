@@ -288,5 +288,8 @@ select.bw-input{-webkit-appearance:none;appearance:none;cursor:pointer}
   .aud-stage[data-aud-tall]:not(.is-open) .aud-photo{display:block;position:absolute;top:0;left:0;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:4px}
 }
 
+/* TEAM CARDS · OPEN + FADE (savoya-aud-open content="fade"): the open panel waits hidden until home.js fades it up */
+.aud-stage[data-aud-await] .aud-detail,.aud-stage[data-aud-await] .aud-motion{opacity:0}
+
 /* PERSONA HOVER (moved from PersonaHover 1.1.0): no entrance lift on the A / D role items at desktop */
 @media (min-width:992px){.aud-item.w-variant-d2cc6780-8554-2b57-a3d1-8467cc2dea37,.aud-item.w-variant-b4df96c9-e383-84eb-bb7b-4df8db4b6d65{transform:none!important}}

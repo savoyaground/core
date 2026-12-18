@@ -796,8 +796,11 @@
     if (window.ResizeObserver) new ResizeObserver(placeMotion).observe(stage);
     /* Option (off by default): <meta name="savoya-aud-open" content="1">. The panel starts open on the first
        role, with no motion, scroll or focus change. Close works as usual. Not on phones with keep (the panel
-       would push the list off screen there). */
-    if (document.querySelector('meta[name="savoya-aud-open"]') && !pager() && items.length) {
+       would push the list off screen there).
+       content="fade" (Dec 18): same, but the panel waits hidden and fades up when the section scrolls into view
+       (photo and panel rise 24px, then the copy comes in line by line). Reduced motion: shown at once. */
+    var openMeta = document.querySelector('meta[name="savoya-aud-open"]');
+    if (openMeta && !pager() && items.length) {
       selected = 0;
       if (keep) setActive(0);
       fill(0);
@@ -806,6 +809,25 @@
       stage.classList.add("is-open", "is-settled");
       if (!keep) { grid.setAttribute("inert", ""); grid.setAttribute("aria-hidden", "true"); }
       placeMotion();
+      if (openMeta.getAttribute("content") === "fade" && !reduce.matches && "IntersectionObserver" in window) {
+        stage.setAttribute("data-aud-await", "");
+        var io = new IntersectionObserver(function (es) {
+          if (!es[0].isIntersecting) return;
+          io.disconnect();
+          var rise = [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }];
+          lines().forEach(function (el) { el.style.opacity = "0"; });
+          stage.removeAttribute("data-aud-await");
+          Promise.all([
+            anim(motion, rise, { duration: 900, easing: EASE_OUT }),
+            anim(detail, rise, { duration: 900, delay: 80, easing: EASE_OUT }),
+            textIn(380)
+          ]).then(function () {
+            lines().forEach(function (el) { el.style.opacity = ""; });
+            clear([motion, detail].concat(lines()));
+          });
+        }, { threshold: .3 });
+        io.observe(stage);
+      }
     }
   }
   function boot() { document.querySelectorAll("[data-aud]").forEach(init); }
