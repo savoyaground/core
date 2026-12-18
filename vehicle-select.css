@@ -271,3 +271,12 @@
 .vs.is-tabs-flat .vs-tabs { box-shadow: none; background-color: transparent; }
 /* phones: 44px tap targets (the pill grows with the tab) */
 @media (max-width: 767px) { .vs.is-tabs-flat .vs-tab { height: 44px; padding-top: 15px; padding-bottom: 15px; } }
+
+/* SIDE ARROWS (Dec 18, savoya-vs-arrows="side"; vehicle-select.js sets .vs-side-l / .vs-side-r from the mouse):
+   default state = white button, black chevron and border; the arrow on the pointer's side turns black with a
+   white chevron, and that half of the stage is clickable. Touch screens keep the usual arrows. */
+.vs.vs-side-arrows .vs-nav .tst-btn{border-color:var(--vs-ink);color:var(--vs-ink);transition:border-color .2s ease,transform .35s cubic-bezier(.22,1,.36,1),background-color .2s ease,color .2s ease}
+@media (hover:hover){
+  .vs.vs-side .vs-view{cursor:pointer}
+  .vs.vs-side-l .vs-nav.is-l .tst-btn,.vs.vs-side-r .vs-nav.is-r .tst-btn{background-color:var(--vs-ink);border-color:var(--vs-ink);color:#fff;transform:scale(1.08)}
+}

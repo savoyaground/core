@@ -889,3 +889,34 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+
+/* SECTION HEADINGS · WORD FADE (Dec 18). Option (off by default): <meta name="savoya-h-words" content="1">.
+   Section headings fade in word by word when they scroll into view, the same fade as the hero headline
+   (animation.css Word Fade: 700ms, 45ms apart), and the last word turns gold (.highlight-last-word).
+   One-word headings stay plain. Reduced motion: animation.css shows them at once. */
+(function () {
+  var SEL = '.v2-split-h2, .heading-2-v2, .xp-h2, .flt-heading, .wws-h2, .ptr-h2';
+  function split(h) {
+    var words = h.textContent.trim().split(/\s+/); if (!words[0]) return false;
+    h.textContent = '';
+    words.forEach(function (w, i) {
+      var s = document.createElement('span');
+      s.className = 'word-fade-item' + (i === words.length - 1 && words.length > 1 ? ' highlight-last-word' : '');
+      s.style.setProperty('--word-index', i); s.textContent = w; h.appendChild(s);
+      if (i < words.length - 1) h.appendChild(document.createTextNode(' '));
+    });
+    h.classList.add('word-fade-host', 'word-fade-target', 'savoya-h-words');
+    return true;
+  }
+  function boot() {
+    if (!document.querySelector('meta[name="savoya-h-words"]')) return;
+    var hs = [].filter.call(document.querySelectorAll(SEL), function (h) {
+      return !h.closest('.character-fade, .quote-card') && !h.querySelector('.word-fade-item, .highlight-last-word') && h.children.length === 0;
+    }).filter(split);
+    var play = function (h) { requestAnimationFrame(function () { requestAnimationFrame(function () { h.classList.add('word-fade-play'); }); }); };
+    if (!window.IntersectionObserver) { hs.forEach(play); return; }
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); play(e.target); } }); }, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
+    hs.forEach(function (h) { io.observe(h); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();

@@ -93,6 +93,12 @@
     // (the vehicle fades out with a light blur, the next one fades in where it stood). Flat Profile C only.
     var SWAP = root.dataset.vsExit === 'place' || !!document.querySelector('meta[name="savoya-vs-exit"][content="place"]');
     if (SWAP) EXIT_FADE = true;
+    // "slide" (Dec 18): carousel. The selected vehicle stays solid and slides off to the left while the next one
+    // comes in from the right (the left arrow runs it back). Flat Profile C only.
+    var SLIDE = root.dataset.vsExit === 'slide' || !!document.querySelector('meta[name="savoya-vs-exit"][content="slide"]');
+    // savoya-vs-arrows="side" (Dec 18): with a mouse, the arrow on the pointer's side of the stage's centre line
+    // turns solid (black, white chevron) and a click on that half of the stage works like that arrow.
+    var SIDE = root.dataset.vsArrows === 'side' || !!document.querySelector('meta[name="savoya-vs-arrows"][content="side"]');
     var hasPrev = function () { return VK() === 'd'; };
     function slotOf(i, cur) { if (cur === undefined) cur = S.cur; var r = ((i - cur) % n + n) % n; if (r === 0) return 'sel'; if (r === 1) return 'next'; if (r === n - 1 && hasPrev()) return 'prev'; return 'hidden'; }
 
@@ -165,7 +171,12 @@
       }
       var geom = function (slot) { var v = cfg(); return slot === 'hidden' ? v.far : (v[slot] || v.far); };
       // where the selected vehicle goes when the next one comes in
-      var outOf = function (v) { return EXIT_FADE && VK() === 'c' ? Object.assign({}, v.sel, { b: 6, op: 0, s: 1.01, opd: 0, opk: .75, fade: .55 }) : v.out; };
+      var outOf = function (v) {
+        if (SLIDE && VK() === 'c') { // off the left edge of the screen, past the 1920px box on wide screens
+          var off = Math.max(0, (innerWidth - W) / 2) / W;
+          return Object.assign({}, v.sel, { x: -off - .5, b: 0, op: 1, g: 0, fade: 1 });
+        }
+        return EXIT_FADE && VK() === 'c' ? Object.assign({}, v.sel, { b: 6, op: 0, s: 1.01, opd: 0, opk: .75, fade: .55 }) : v.out; };
       var sizeK = function (f) { return Math.pow(f.L / 5.2, .3); };
       var tabK = function () { return innerWidth > 760 && innerWidth <= 1280 ? .8925 : 1; }; // tablet: vehicles a little smaller
       function apply(c) {
@@ -223,13 +234,14 @@
           if (to === 'hidden') { var o = outOf(v); tween(c, dir > 0 ? o : v.far, v.dur * (dir > 0 && o.fade || .85)); return; } // C: zooms forward past the camera and fades (or fades in place)
           var wrap = (from === 'prev' && to === 'next') || (from === 'next' && to === 'prev');
           var inDelay = SWAP && to === 'sel' && VK() === 'c' ? v.dur * .3 : 0; // place: the new one starts as the old one fades
-          if (from === 'hidden' || wrap) { setNow(c, dir > 0 ? v.far : Object.assign({}, v.out, { op: 0 })); tween(c, geom(to), v.dur, to === 'sel' ? inDelay : v.dur * .12); return; }
+          if (from === 'hidden' || wrap) { setNow(c, dir > 0 ? v.far : (SLIDE && VK() === 'c' ? outOf(v) : Object.assign({}, v.out, { op: 0 }))); tween(c, geom(to), v.dur, to === 'sel' ? inDelay : v.dur * .12); return; }
           if (SWAP && VK() === 'c' && to !== 'sel') { tween(c, geom(to), v.dur * .55); return; }
           tween(c, geom(to), v.dur, inDelay);
         });
       }
       function resize() { W = view.clientWidth || 1; H = view.clientHeight || 1; layout(); }
       layer.addEventListener('click', function (e) {
+        if (SIDE && root.classList.contains('vs-side')) return; // the half-stage click below handles it
         var el = e.target.closest('.vs-car'); if (!el || movedFar) return;
         var s = slotOf(+el.dataset.i); if (s === 'next') ctl.go(1); else if (s === 'prev') ctl.go(-1);
       });
@@ -239,7 +251,7 @@
         var dir = p > 0 ? 1 : -1, nc = (S.cur + dir + n) % n;
         cars.forEach(function (c, i) {
           var from = slotOf(i), to = slotOf(i, nc), wrap = (from === 'prev' && to === 'next') || (from === 'next' && to === 'prev');
-          var A = (from === 'hidden' || wrap) ? (dir > 0 ? v.far : Object.assign({}, v.out, { op: 0 })) : geom(from);
+          var A = (from === 'hidden' || wrap) ? (dir > 0 ? v.far : (SLIDE && VK() === 'c' ? outOf(v) : Object.assign({}, v.out, { op: 0 }))) : geom(from);
           var B = to === 'hidden' ? (dir > 0 ? outOf(v) : v.far) : geom(to);
           c.anim = null;
           ['x', 'y', 's', 'b', 'op', 'g', 'e0', 'e1'].forEach(function (k) { var t = k === 'op' && B.opk ? clamp01((a - (B.opd || 0)) / B.opk) : a; c.st[k] = A[k] + (B[k] - A[k]) * t; });
@@ -398,6 +410,21 @@
       if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); ctl.go(1); }
       else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); ctl.go(-1); }
     });
+
+    /* side arrows (savoya-vs-arrows="side"): the pointer's half of the stage picks the arrow */
+    if (SIDE) {
+      root.classList.add('vs-side-arrows');
+      view.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        var r = view.getBoundingClientRect(), right = e.clientX - r.left > r.width / 2;
+        root.classList.add('vs-side'); root.classList.toggle('vs-side-r', right); root.classList.toggle('vs-side-l', !right);
+      });
+      view.addEventListener('pointerleave', function () { root.classList.remove('vs-side', 'vs-side-r', 'vs-side-l'); });
+      view.addEventListener('click', function (e) {
+        if (movedFar || e.target.closest('button') || !root.classList.contains('vs-side')) return;
+        ctl.go(root.classList.contains('vs-side-r') ? 1 : -1);
+      });
+    }
 
     /* drag / swipe the stage */
     var down = null;

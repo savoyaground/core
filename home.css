@@ -303,3 +303,9 @@ select.bw-input{-webkit-appearance:none;appearance:none;cursor:pointer}
 
 /* PERSONA HOVER (moved from PersonaHover 1.1.0): no entrance lift on the A / D role items at desktop */
 @media (min-width:992px){.aud-item.w-variant-d2cc6780-8554-2b57-a3d1-8467cc2dea37,.aud-item.w-variant-b4df96c9-e383-84eb-bb7b-4df8db4b6d65{transform:none!important}}
+
+/* SECTION HEADINGS · WORD FADE (Dec 18, savoya-h-words; home.js splits the words): the heading itself stays put,
+   the words fade in (animation.css Word Fade), and the last word is the gold gradient (as fonts.css .highlight-last-word). */
+h2.savoya-h-words{opacity:1!important;transform:none!important;filter:none!important}
+.savoya-h-words .highlight-last-word{display:inline-block;background:linear-gradient(90deg,#C56129 0%,#F5AD59 98.47%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+@media (prefers-reduced-motion:reduce){.savoya-h-words .word-fade-item{opacity:1!important;transition:none!important}}
