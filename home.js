@@ -858,3 +858,34 @@ function set(i){if(i===cur)return;cur=i;it.forEach(function(el,k){Q.forEach(func
 it.forEach(function(el,k){var c=el.querySelector('.aud-card');if(!c)return;c.addEventListener('mouseenter',function(){if(!st.classList.contains('is-open'))set(k)});c.addEventListener('focus',function(){set(k)})});set(0)}
 function boot(){document.querySelectorAll('.aud-photo').forEach(function(i){i.loading='eager';i.decoding='async'});document.querySelectorAll('[data-aud]').forEach(init)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot()})();
+
+/* BOOKING WIDGET · INTRO (Dec 18). Option (off by default): <meta name="savoya-bw-intro" content="1">.
+   The widget leads the hero: it rises in first, then its parts come in one by one, 150ms apart (trip tabs,
+   each visible field, Book Now). It starts when the hero video starts playing (or right away without a video;
+   1.5s at the latest). To have the headline follow it, set savoya-hero-video-lead to about 1000.
+   Styles: home.css BOOKING WIDGET · INTRO. Reduced motion: shown at once. */
+(function () {
+  var STEP = 150;
+  function boot() {
+    if (!document.querySelector('meta[name="savoya-bw-intro"]')) return;
+    var box = document.querySelector('.v2-hero-parallax > .hero-booking'); if (!box) return;
+    var w = box.querySelector('.bw-widget'); if (!w) return;
+    var parts = [w.querySelector('.bw-tabs')].concat([].slice.call(w.querySelectorAll('.bw-field:not(.is-off)')), [w.querySelector('.bw-link')]).filter(Boolean);
+    parts.forEach(function (el, k) { el.classList.add('bw-part'); el.style.setProperty('--bw-i', k); });
+    box.setAttribute('data-bw-intro', '');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { box.classList.add('is-bw-in'); return; }
+    var done = false;
+    function go() {
+      if (done) return; done = true;
+      requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('is-bw-in'); }); });
+      // once in, drop the stagger so later field swaps (trip tabs) are not delayed
+      setTimeout(function () { parts.forEach(function (el) { el.style.removeProperty('--bw-i'); }); box.classList.add('is-bw-done'); }, 900 + parts.length * STEP);
+    }
+    var video = document.querySelector('.v2-hero-parallax .hero-video');
+    if (!video) { setTimeout(go, 250); return; }
+    if (video.classList.contains('is-ready')) { go(); return; }
+    new MutationObserver(function (m, o) { if (video.classList.contains('is-ready')) { o.disconnect(); go(); } }).observe(video, { attributes: true, attributeFilter: ['class'] });
+    setTimeout(go, 1500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
