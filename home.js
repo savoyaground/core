@@ -862,7 +862,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* BOOKING WIDGET · INTRO (Dec 18). Option (off by default): <meta name="savoya-bw-intro" content="1">.
    The widget leads the hero: it rises in first, then its parts come in one by one, 150ms apart (trip tabs,
    each visible field, Book Now). It starts when the hero video starts playing (or right away without a video;
-   1.5s at the latest). To have the headline follow it, set savoya-hero-video-lead to about 1000.
+   1.5s at the latest). To have the headline follow it, set savoya-hero-video-lead to about 1400.
    Styles: home.css BOOKING WIDGET · INTRO. Reduced motion: shown at once. */
 (function () {
   var STEP = 150;

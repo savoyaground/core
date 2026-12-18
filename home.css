@@ -67,9 +67,11 @@
 /* BOOKING WIDGET · INTRO (Dec 18, savoya-bw-intro; home.js adds data-bw-intro and .bw-part with --bw-i):
    the widget rises first, then its parts follow 150ms apart. Overrides the Dec 17 entrance and the video hold. */
 .w-mod-js .v2-hero-parallax > .hero-booking[data-bw-intro],.v2-hero-parallax.is-video-hold:not(#_) > .hero-booking[data-bw-intro]{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}
-.hero-booking[data-bw-intro] .bw-widget{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1)}
-.hero-booking[data-bw-intro] .bw-part{opacity:0;transform:translateY(12px);transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1),background-color .2s ease;transition-delay:calc(150ms + var(--bw-i,0) * 150ms)}
-.hero-booking[data-bw-intro].is-bw-in .bw-widget,.hero-booking[data-bw-intro].is-bw-in .bw-part{opacity:1;transform:none}
+.hero-booking[data-bw-intro] .bw-widget{opacity:0;transform:translateY(28px)}
+.hero-booking[data-bw-intro] .bw-part{opacity:0;transform:translateY(12px)}
+/* transitions only once it starts, so the hidden state is set at once (no fade out first) */
+.hero-booking[data-bw-intro].is-bw-in .bw-widget{opacity:1;transform:none;transition:opacity .8s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1)}
+.hero-booking[data-bw-intro].is-bw-in .bw-part{opacity:1;transform:none;transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1),background-color .2s ease;transition-delay:calc(150ms + var(--bw-i,0) * 150ms)}
 .hero-booking[data-bw-intro].is-bw-done .bw-part{transition-delay:0s}
 @media (prefers-reduced-motion:reduce){.hero-booking[data-bw-intro] .bw-widget,.hero-booking[data-bw-intro] .bw-part{opacity:1;transform:none;transition:none}}
 .bw-icon svg{width:24px;height:24px;display:block}
