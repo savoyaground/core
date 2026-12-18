@@ -85,6 +85,10 @@
     var CLASSES = []; FLEET.forEach(function (f) { if (f.cls && CLASSES.indexOf(f.cls) < 0) CLASSES.push(f.cls); });
     var S = { cur: 0 };
     var VK = function () { return PHONE() ? 'd' : (root.dataset.vsLayout === 'd' ? 'd' : 'c'); };
+    /* Option (off by default, Dec 18): data-vs-exit="fade" on the section, or <meta name="savoya-vs-exit" content="fade">.
+       Going forward, the selected vehicle fades away in place with a light blur, starting at once, instead of
+       zooming forward past the camera (desktop / tablet layout). */
+    var EXIT_FADE = root.dataset.vsExit === 'fade' || !!document.querySelector('meta[name="savoya-vs-exit"][content="fade"]');
     var hasPrev = function () { return VK() === 'd'; };
     function slotOf(i, cur) { if (cur === undefined) cur = S.cur; var r = ((i - cur) % n + n) % n; if (r === 0) return 'sel'; if (r === 1) return 'next'; if (r === n - 1 && hasPrev()) return 'prev'; return 'hidden'; }
 
@@ -152,6 +156,8 @@
         return o;
       }
       var geom = function (slot) { var v = cfg(); return slot === 'hidden' ? v.far : (v[slot] || v.far); };
+      // where the selected vehicle goes when the next one comes in
+      var outOf = function (v) { return EXIT_FADE && VK() === 'c' ? Object.assign({}, v.sel, { b: 6, op: 0, s: 1.01, opd: 0, opk: .75, fade: .55 }) : v.out; };
       var sizeK = function (f) { return Math.pow(f.L / 5.2, .3); };
       var tabK = function () { return innerWidth > 760 && innerWidth <= 1280 ? .8925 : 1; }; // tablet: vehicles a little smaller
       function apply(c) {
@@ -206,7 +212,7 @@
           if (to !== 'sel') c.sh.classList.remove('is-run');
           if (from === to) return;
           if (to === 'sel') shineLater(c, v.dur + 60);
-          if (to === 'hidden') { tween(c, dir > 0 ? v.out : v.far, v.dur * (dir > 0 && v.out.fade || .85)); return; } // C: zooms forward past the camera and fades
+          if (to === 'hidden') { var o = outOf(v); tween(c, dir > 0 ? o : v.far, v.dur * (dir > 0 && o.fade || .85)); return; } // C: zooms forward past the camera and fades (or fades in place)
           var wrap = (from === 'prev' && to === 'next') || (from === 'next' && to === 'prev');
           if (from === 'hidden' || wrap) { setNow(c, dir > 0 ? v.far : Object.assign({}, v.out, { op: 0 })); tween(c, geom(to), v.dur, to === 'sel' ? 0 : v.dur * .12); return; }
           tween(c, geom(to), v.dur);
@@ -224,7 +230,7 @@
         cars.forEach(function (c, i) {
           var from = slotOf(i), to = slotOf(i, nc), wrap = (from === 'prev' && to === 'next') || (from === 'next' && to === 'prev');
           var A = (from === 'hidden' || wrap) ? (dir > 0 ? v.far : Object.assign({}, v.out, { op: 0 })) : geom(from);
-          var B = to === 'hidden' ? (dir > 0 ? v.out : v.far) : geom(to);
+          var B = to === 'hidden' ? (dir > 0 ? outOf(v) : v.far) : geom(to);
           c.anim = null;
           ['x', 'y', 's', 'b', 'op', 'g', 'e0', 'e1'].forEach(function (k) { var t = k === 'op' && B.opk ? clamp01((a - (B.opd || 0)) / B.opk) : a; c.st[k] = A[k] + (B[k] - A[k]) * t; });
           apply(c);
@@ -234,7 +240,7 @@
         var v = cfg();
         cars.forEach(function (c, i) {
           var s = slotOf(i); c.el.classList.toggle('is-sel', s === 'sel'); if (s !== 'sel') c.sh.classList.remove('is-run');
-          tween(c, s === 'hidden' ? (dir > 0 ? v.out : v.far) : geom(s), v.dur * .6);
+          tween(c, s === 'hidden' ? (dir > 0 ? outOf(v) : v.far) : geom(s), v.dur * .6);
           if (dir && s === 'sel') shineLater(c, v.dur * .6 + 60);
         });
       }
